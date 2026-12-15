@@ -5,7 +5,6 @@ import { CategoryRail } from "@/components/catalogo/CategoryRail";
 import { SortSelect } from "@/components/catalogo/ProductFilters";
 import { ProductGrid } from "@/components/catalogo/ProductGrid";
 import { ProductRow } from "@/components/catalogo/ProductRow";
-import { CutoffCountdown } from "@/components/shared/CutoffCountdown";
 import { PRODUCT_CATEGORIES, isProductCategory } from "@/lib/catalog";
 
 export default async function CatalogoPage({
@@ -56,7 +55,6 @@ export default async function CatalogoPage({
                 "Pan, bollería, desayunos, gourmet y todo lo del Mercadito, a domicilio.")}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <CutoffCountdown variant="pill" />
             <span className="flex items-center gap-1.5 rounded-full bg-primary-fixed px-3 py-1.5 font-sans text-label-sm font-semibold text-on-primary-fixed-variant">
               <span className="material-symbols-outlined icon-fill text-[16px]">local_shipping</span>
               Envío incluido en tu plan

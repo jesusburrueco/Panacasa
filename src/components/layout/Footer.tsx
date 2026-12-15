@@ -7,7 +7,7 @@ import {
   contactWhatsapp,
 } from "@/lib/constants";
 import { PRODUCT_CATEGORIES } from "@/lib/catalog";
-import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
+import { Logo } from "@/components/shared/Logo";
 
 const companyLinks = [
   { href: "/plan", label: "Suscripciones" },
@@ -31,12 +31,12 @@ export function Footer() {
     <footer className="w-full bg-inverse-surface text-inverse-on-surface">
       <div className="mx-auto grid w-full max-w-content grid-cols-2 gap-8 px-margin-mobile py-12 md:grid-cols-4 md:px-margin-desktop">
         <div className="col-span-2 space-y-3 md:col-span-1">
-          <Link href="/" className="font-heading text-[22px] font-extrabold tracking-tight">
-            Pan<span className="text-inverse-primary">Acasa</span>
+          <Link href="/" aria-label="PanAcasa, inicio">
+            <Logo tone="light" />
           </Link>
           <p className="font-sans text-label-md font-normal text-inverse-on-surface/70">
-            Tu mañana empieza aquí. Pide antes de las {ORDER_CUTOFF_LABEL} y recíbelo al día
-            siguiente en casa.
+            Tu mañana empieza aquí. Pan, bollería, desayunos y mucho más, en la puerta de
+            tu casa.
           </p>
         </div>
 

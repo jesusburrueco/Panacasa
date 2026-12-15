@@ -3,8 +3,8 @@ import type { Config } from "tailwindcss";
 /**
  * Design system "PanAcasa Fresh": interfaz de delivery moderna.
  * - Superficies blancas y grises neutros, texto casi negro.
- * - Verde esmeralda como color de marca (CTAs, estados activos, precios).
- * - Naranja como acento (promos, hora limite, contadores).
+ * - Burdeos como color de marca (CTAs, estados activos, cesta).
+ * - Dorado/ambar como acento (promos, insignias).
  * - Tipografia sans geometrica (Plus Jakarta Sans titulos / Inter cuerpo).
  *
  * Los nombres de token se mantienen (primary, surface, on-surface...) para
@@ -27,26 +27,26 @@ const config: Config = {
           "container-highest": "#e2e4e8",
           variant: "#eef0f2",
         },
-        "surface-tint": "#00a67e",
+        "surface-tint": "#8a1538",
         "on-surface": {
           DEFAULT: "#111317",
           variant: "#5b616b",
         },
-        "inverse-surface": "#111317",
+        "inverse-surface": "#1c1719",
         "inverse-on-surface": "#f7f7f8",
         outline: {
           DEFAULT: "#8a9099",
           variant: "#e2e4e8",
         },
         primary: {
-          DEFAULT: "#00a67e",
-          container: "#00805f",
+          DEFAULT: "#8a1538",
+          container: "#6d0f2b",
         },
         "on-primary": {
           DEFAULT: "#ffffff",
           container: "#ffffff",
         },
-        "inverse-primary": "#5fe0b8",
+        "inverse-primary": "#f4a3ba",
         secondary: {
           DEFAULT: "#111317",
           container: "#f1f2f4",
@@ -56,12 +56,12 @@ const config: Config = {
           container: "#111317",
         },
         tertiary: {
-          DEFAULT: "#e8590c",
-          container: "#fff0e0",
+          DEFAULT: "#b45309",
+          container: "#fdf2e0",
         },
         "on-tertiary": {
           DEFAULT: "#ffffff",
-          container: "#8a3200",
+          container: "#6b3200",
         },
         error: {
           DEFAULT: "#d92d20",
@@ -72,12 +72,12 @@ const config: Config = {
           container: "#912018",
         },
         "primary-fixed": {
-          DEFAULT: "#ddf6ee",
-          dim: "#a7e8d3",
+          DEFAULT: "#fbe8ee",
+          dim: "#f3bccb",
         },
         "on-primary-fixed": {
-          DEFAULT: "#002117",
-          variant: "#00513d",
+          DEFAULT: "#3a0012",
+          variant: "#6d0f2b",
         },
         "secondary-fixed": {
           DEFAULT: "#f1f2f4",
@@ -88,12 +88,12 @@ const config: Config = {
           variant: "#3d424a",
         },
         "tertiary-fixed": {
-          DEFAULT: "#ffe8cc",
-          dim: "#ffc078",
+          DEFAULT: "#fde7c2",
+          dim: "#f5c47a",
         },
         "on-tertiary-fixed": {
-          DEFAULT: "#3d1600",
-          variant: "#8a3200",
+          DEFAULT: "#3d1d00",
+          variant: "#6b3200",
         },
         background: "#ffffff",
         "on-background": "#111317",

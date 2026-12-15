@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 
 export const HOW_IT_WORKS_STEPS = [
   {
@@ -15,7 +14,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     icon: "shopping_bag",
     title: "Haz tu pedido",
-    description: `Elige tus productos antes de las ${ORDER_CUTOFF_LABEL} del día anterior.`,
+    description: "Elige tus productos y el día que quieres recibirlos.",
   },
   {
     icon: "home",

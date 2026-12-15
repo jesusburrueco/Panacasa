@@ -7,7 +7,7 @@ import { cn, formatPrice } from "@/lib/utils";
 import { cartSubtotalCents } from "@/lib/cart";
 import { useCart } from "./CartProvider";
 import { QuantityStepper } from "./QuantityStepper";
-import { CutoffCountdown } from "@/components/shared/CutoffCountdown";
+import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 
 function formatShortDate(dateIso: string): { weekday: string; day: string } {
   const date = new Date(`${dateIso}T00:00:00Z`);
@@ -249,7 +249,9 @@ export function CartDrawer() {
                       </div>
                     )}
                   </fieldset>
-                  <CutoffCountdown variant="pill" />
+                  <p className="font-sans text-label-sm text-on-surface-variant">
+                    Puedes hacer o cambiar tu pedido hasta las {ORDER_CUTOFF_LABEL} del día anterior.
+                  </p>
                   {error && <ErrorMessage message={error} />}
                   <button
                     type="button"

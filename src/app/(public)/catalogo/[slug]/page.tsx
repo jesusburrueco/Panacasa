@@ -6,7 +6,6 @@ import { formatPrice } from "@/lib/utils";
 import { ContactOptions } from "@/components/shared/ContactOptions";
 import { AddToSubscriptionControls } from "./AddToSubscriptionControls";
 import { categoryLabel } from "@/lib/catalog";
-import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 
 const INGREDIENT_ICONS = ["grass", "water_drop", "bakery_dining"] as const;
 
@@ -170,7 +169,7 @@ export default async function ProductoDetailPage({
               }}
             />
             <p className="mt-6 text-center font-sans text-label-sm italic text-on-surface-variant/70 sm:text-left">
-              * Pide antes de las {ORDER_CUTOFF_LABEL} del día anterior y te lo llevamos a casa.
+              * Elige el día de entrega al confirmar tu pedido y te lo llevamos a casa.
             </p>
 
             <div className="mt-12 flex flex-col gap-6 rounded-lg bg-surface-container p-6 shadow-soft lg:flex-row lg:items-center lg:justify-between md:p-8">

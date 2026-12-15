@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/lib/supabase/actions";
+import { Logo } from "@/components/shared/Logo";
 
 const navLinks = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
@@ -23,9 +24,7 @@ export function AdminSidebar() {
   return (
     <>
       <div className="flex items-center justify-between bg-inverse-surface px-margin-mobile py-3 text-inverse-on-surface md:hidden">
-        <span className="font-heading text-headline-sm font-extrabold tracking-tight">
-          Pan<span className="text-inverse-primary">Acasa</span>
-        </span>
+        <Logo tone="light" />
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -51,10 +50,8 @@ export function AdminSidebar() {
         )}
       >
         <div className="mb-8 px-6">
-          <span className="font-heading text-headline-md font-extrabold tracking-tight">
-            Pan<span className="text-inverse-primary">Acasa</span>
-          </span>
-          <p className="mt-1 w-fit rounded-full bg-inverse-on-surface/10 px-2.5 py-0.5 font-sans text-label-sm text-inverse-on-surface/70">
+          <Logo tone="light" />
+          <p className="mt-3 w-fit rounded-full bg-inverse-on-surface/10 px-2.5 py-0.5 font-sans text-label-sm text-inverse-on-surface/70">
             Panel de administración
           </p>
         </div>

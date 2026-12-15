@@ -70,7 +70,7 @@ export function DeliveryChecker({
       <button
         type="submit"
         disabled={result.status === "checking" || postalCode.length < 5}
-        className="h-12 shrink-0 rounded-full bg-inverse-surface px-6 font-sans text-label-md text-inverse-on-surface transition-colors hover:bg-black disabled:opacity-40"
+        className="h-12 shrink-0 rounded-full bg-inverse-surface px-6 font-sans text-label-md text-inverse-on-surface transition-colors hover:bg-black disabled:cursor-not-allowed disabled:hover:bg-inverse-surface"
       >
         {result.status === "checking" ? "Buscando…" : "Comprobar"}
       </button>

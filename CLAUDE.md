@@ -88,15 +88,15 @@ Sustituye a "Artisanal Hearth" (las capturas de `stitch-designs/` son ya solo re
 ### Colores (mismos nombres de token)
 
 ```
-primary: '#00a67e'           // Verde de marca: CTAs, cesta, estados activos
-primary-container: '#00805f' // Hover de CTAs
-primary-fixed: '#ddf6ee'     // Fondos suaves de iconos/badges
+primary: '#8a1538'           // Burdeos de marca: CTAs, cesta, estados activos
+primary-container: '#6d0f2b' // Hover de CTAs
+primary-fixed: '#fbe8ee'     // Fondos suaves de iconos/badges
 background / surface: '#ffffff'
 surface-container-low: '#f7f7f8', surface-container: '#f1f2f4' // Chips, inputs, secciones
-on-surface: '#111317'        // Texto y titulares (los titulos NO van en verde)
-inverse-surface: '#111317'   // Franja superior, footer, sidebar admin, botones secundarios
+on-surface: '#111317'        // Texto y titulares (los titulos NO van en burdeos)
+inverse-surface: '#1c1719'   // Franja superior, footer, sidebar admin, botones secundarios
 outline-variant: '#e2e4e8'   // Bordes
-tertiary: '#e8590c'          // Naranja: promos, hora limite, urgencia
+tertiary: '#b45309'          // Ambar: promos e insignias
 error: '#d92d20'
 ```
 
@@ -109,7 +109,7 @@ error: '#d92d20'
 
 - Radios: rounded (12px) inputs/listas, rounded-lg (20px) tarjetas, rounded-xl (28px) secciones, pill para botones y chips
 - Sombras neutras (negro a baja opacidad), nunca marrones
-- Patrones de app de delivery: cabecera unica con buscador + cesta con total, cuenta atras de la hora limite (`CutoffCountdown`), carril de categorias fijo, tarjetas de producto con boton "+" rapido, barra inferior de pestañas y barra flotante "Ver cesta" en movil
+- Patrones de app de delivery: cabecera unica con buscador + cesta con total, logo vectorial (`components/shared/Logo.tsx`, favicon `app/icon.svg`), sin cuenta atras ni mensajes de urgencia, carril de categorias fijo, tarjetas de producto con boton "+" rapido, barra inferior de pestañas y barra flotante "Ver cesta" en movil
 
 ## Pantallas del Prototipo
 

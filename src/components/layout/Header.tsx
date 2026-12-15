@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/lib/supabase/actions";
 import { ContactButton } from "@/components/shared/ContactButton";
-import { CutoffCountdown } from "@/components/shared/CutoffCountdown";
+import { Logo } from "@/components/shared/Logo";
 import { CartButton } from "@/components/cart/CartButton";
 
 const navLinks = [
@@ -113,7 +112,7 @@ function AccountMenu() {
 }
 
 /**
- * Cabecera unica (con o sin sesion): franja con la hora limite, logo,
+ * Cabecera unica (con o sin sesion): logo,
  * navegacion, buscador, cesta y cuenta. En movil el buscador baja a una
  * segunda fila y la navegacion pasa a la barra inferior (MobileNav).
  */
@@ -122,32 +121,10 @@ export function Header({ isAuthenticated }: { isAuthenticated: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-surface">
-      <div className="bg-inverse-surface text-inverse-on-surface">
-        <div className="mx-auto flex h-9 w-full max-w-content items-center justify-center gap-4 px-margin-mobile md:justify-between md:px-margin-desktop">
-          <CutoffCountdown />
-          <p className="hidden items-center gap-1.5 font-sans text-label-sm md:flex">
-            <span className="material-symbols-outlined icon-fill text-[16px] text-inverse-primary">
-              local_shipping
-            </span>
-            Entrega a domicilio incluida en tu suscripción
-          </p>
-        </div>
-      </div>
-
       <div className="border-b border-outline-variant">
         <div className="mx-auto flex h-16 w-full max-w-content items-center gap-3 px-margin-mobile md:h-[72px] md:gap-6 md:px-margin-desktop">
-          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="PanAcasa, inicio">
-            <Image
-              src="/images/logo-panacasa.png"
-              alt=""
-              width={640}
-              height={640}
-              priority
-              className="h-9 w-9"
-            />
-            <span className="font-heading text-[22px] font-extrabold tracking-tight text-on-surface">
-              Pan<span className="text-primary">Acasa</span>
-            </span>
+          <Link href="/" className="shrink-0" aria-label="PanAcasa, inicio">
+            <Logo />
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex">

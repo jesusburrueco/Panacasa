@@ -4,11 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { FadeIn } from "@/components/shared/FadeIn";
 import { DeliveryChecker } from "@/components/shared/DeliveryChecker";
 import { HowItWorks } from "@/components/shared/HowItWorks";
-import { CutoffCountdown } from "@/components/shared/CutoffCountdown";
 import { PlanCard } from "@/components/plan/PlanCard";
 import { ProductRow } from "@/components/catalogo/ProductRow";
 import { PRODUCT_CATEGORIES } from "@/lib/catalog";
-import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 import { formatPrice } from "@/lib/utils";
 
 // Fotos de referencia (exportacion de Stitch). Sustituibles por fotos propias.
@@ -89,8 +87,8 @@ export default async function LandingPage() {
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined icon-fill text-[18px]">schedule</span>
-                Pide hasta las {ORDER_CUTOFF_LABEL}
+                <span className="material-symbols-outlined icon-fill text-[18px]">home</span>
+                Entrega a domicilio
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="material-symbols-outlined icon-fill text-[18px]">verified</span>
@@ -140,7 +138,7 @@ export default async function LandingPage() {
             <h2 className="font-heading text-headline-md text-on-surface">¿Qué te apetece?</h2>
             <Link
               href="/catalogo"
-              className="flex items-center gap-0.5 rounded-full px-3 py-1.5 font-sans text-label-md text-primary-container hover:bg-primary-fixed"
+              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full px-3 py-1.5 font-sans text-label-md text-primary-container hover:bg-primary-fixed"
             >
               Ver catálogo
               <span className="material-symbols-outlined text-[18px]">chevron_right</span>
@@ -207,7 +205,6 @@ export default async function LandingPage() {
                 Una cuota mensual con el reparto a domicilio incluido. Pagas solo lo que pides.
               </p>
             </div>
-            <CutoffCountdown variant="pill" />
           </div>
           {plans.length === 0 ? (
             <p className="font-sans text-body-md text-on-surface-variant">
