@@ -4,7 +4,7 @@ import type { AlbaranZoneGroup } from "./types";
  * Genera el texto plano de resumen de ruta para un repartidor:
  *
  * RUTA 06/10/2026 - Juan
- * CARABANCHEL · Total: 12 barras (5 clientes)
+ * CARABANCHEL · Total: 12 productos (5 clientes)
  *
  * Urb. Montepinar, Portal 1, 2o (4)
  * - Ana Garcia: 2x Baguette, 2x Picado Andaluz
@@ -21,7 +21,7 @@ export function buildRouteMessage({
   const lines: string[] = [];
   lines.push(`RUTA ${dateEs} - ${workerName}`);
   lines.push(
-    `${zone.zoneName.toUpperCase()} · Total: ${zone.totalBarras} barras (${zone.totalClientes} ${
+    `${zone.zoneName.toUpperCase()} · Total: ${zone.totalBarras} productos (${zone.totalClientes} ${
       zone.totalClientes === 1 ? "cliente" : "clientes"
     })`
   );
@@ -31,8 +31,8 @@ export function buildRouteMessage({
     lines.push(`${group.address} (${group.totalBarras})`);
     for (const customer of group.customers) {
       const items = customer.items
-        .map((item) => `${item.quantity}x ${item.productName}${item.isExtra ? " (EXTRA)" : ""}`).join(", ");
-      lines.push(`- ${customer.customerName}: ${items || "sin panes"}`);
+        .map((item) => `${item.quantity}x ${item.productName}`).join(", ");
+      lines.push(`- ${customer.customerName}: ${items || "sin productos"}`);
     }
   }
 

@@ -18,7 +18,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       {state.error && (
         <p
           role="alert"
-          className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+          className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
         >
           {state.error}
         </p>

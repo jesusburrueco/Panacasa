@@ -36,7 +36,7 @@ export default async function SuscriptoresPage({
   return (
     <main className="flex-1 px-margin-mobile py-8 md:px-margin-desktop">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="font-serif text-display-lg-mobile text-primary md:text-display-lg">
+        <h1 className="font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
           Gestión de Suscriptores
         </h1>
       </div>

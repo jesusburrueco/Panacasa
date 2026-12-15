@@ -70,7 +70,7 @@ function ContactModal({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h2 id="contact-modal-title" className="font-serif text-headline-md text-primary">
+            <h2 id="contact-modal-title" className="font-heading text-headline-md text-on-surface">
               Hablemos
             </h2>
             <p className="mt-1 font-sans text-body-md text-on-surface-variant">

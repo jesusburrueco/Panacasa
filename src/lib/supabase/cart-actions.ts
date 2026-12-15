@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCartLines } from "@/lib/supabase/cart-queries";
-import { nextOrderDeliveryDate, todayIsoMadrid } from "@/lib/logistics/types";
+import {
+  ORDER_CUTOFF_LABEL,
+  isBeforeCutoff,
+  orderableDeliveryDates,
+  weekdayNameEs,
+} from "@/lib/logistics/types";
+import { planDays } from "@/lib/plan-pricing";
 import { cartSubtotalCents, type CartLine } from "@/lib/cart";
 
 export interface CartActionResult {
@@ -15,6 +21,17 @@ export interface CartActionResult {
 export interface ConfirmExtraOrderResult extends CartActionResult {
   deliveryDate: string | null;
 }
+
+export interface DeliveryOptions {
+  /** Si el usuario tiene una suscripcion activa (requisito para pedir). */
+  hasSubscription: boolean;
+  planName: string | null;
+  /** Fechas (YYYY-MM-DD) que aun admiten pedidos, de la mas cercana en adelante. */
+  dates: string[];
+}
+
+/** Cuantas fechas de entrega se ofrecen al confirmar un pedido. */
+const DELIVERY_OPTIONS_COUNT = 6;
 
 const MAX_QUANTITY = 20;
 
@@ -63,36 +80,83 @@ export async function setCartQuantityAction(
   return { error: null, lines: await getCartLines(userId) };
 }
 
+/** Suscripcion activa del usuario y los dias de reparto de su plan. */
+async function getActivePlanDays(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string
+) {
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("id, subscription_plans ( name, delivery_days_of_week )")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!subscription) return null;
+  return {
+    planName: subscription.subscription_plans?.name ?? null,
+    days: planDays(subscription.subscription_plans),
+  };
+}
+
 /**
- * Convierte el carrito en un pedido extra para la proxima entrega del
- * cliente. Los precios se toman de la base de datos, no del cliente.
+ * Fechas en las que el usuario puede recibir un pedido nuevo: dias de su plan
+ * a partir de manana (o pasado manana si ya han pasado las 20:00).
  */
-export async function confirmExtraOrderAction(): Promise<ConfirmExtraOrderResult> {
+export async function getDeliveryOptionsAction(): Promise<DeliveryOptions> {
+  const { supabase, userId } = await requireUserId();
+  if (!userId) return { hasSubscription: false, planName: null, dates: [] };
+
+  const plan = await getActivePlanDays(supabase, userId);
+  if (!plan) return { hasSubscription: false, planName: null, dates: [] };
+
+  return {
+    hasSubscription: true,
+    planName: plan.planName,
+    dates: orderableDeliveryDates(plan.days, DELIVERY_OPTIONS_COUNT),
+  };
+}
+
+/**
+ * Convierte el carrito en un pedido para la fecha elegida. Solo se admiten
+ * dias del plan del cliente y antes de la hora limite (20:00 del dia
+ * anterior). Los precios se toman de la base de datos, no del cliente.
+ */
+export async function confirmExtraOrderAction(
+  requestedDate?: string | null
+): Promise<ConfirmExtraOrderResult> {
   const { supabase, userId } = await requireUserId();
   if (!userId) return { ...notLoggedIn, deliveryDate: null };
 
-  const [lines, { data: profile }, { data: subscription }] = await Promise.all([
+  const [lines, plan] = await Promise.all([
     getCartLines(userId),
-    supabase.from("profiles").select("delivery_days").eq("id", userId).single(),
-    supabase
-      .from("subscriptions")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .limit(1)
-      .maybeSingle(),
+    getActivePlanDays(supabase, userId),
   ]);
 
   const fail = (error: string): ConfirmExtraOrderResult => ({ error, lines, deliveryDate: null });
 
   if (lines.length === 0) return fail("Tu carrito está vacío.");
-  if (!subscription) {
-    return fail("Necesitas una suscripción activa: los pedidos extra viajan con tu entrega.");
+  if (!plan) {
+    return fail("Necesitas una suscripción activa para recibir pedidos en casa.");
   }
 
-  const deliveryDate = nextOrderDeliveryDate(profile?.delivery_days ?? []);
+  const deliveryDate =
+    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+      ? requestedDate
+      : (orderableDeliveryDates(plan.days, 1)[0] ?? null);
+
   if (!deliveryDate) {
-    return fail("Elige tus días de entrega en tu perfil para programar el pedido.");
+    return fail("No hay fechas de entrega disponibles para tu plan.");
+  }
+  if (!isBeforeCutoff(deliveryDate)) {
+    return fail(
+      `Los pedidos se aceptan hasta las ${ORDER_CUTOFF_LABEL} del día anterior. Elige otra fecha.`
+    );
+  }
+  if (!plan.days.includes(weekdayNameEs(deliveryDate) as (typeof plan.days)[number])) {
+    return fail("Tu plan no incluye reparto ese día. Elige otra fecha.");
   }
 
   const { data: order, error: orderError } = await supabase
@@ -135,9 +199,9 @@ export async function confirmExtraOrderAction(): Promise<ConfirmExtraOrderResult
 }
 
 /**
- * Cancela un pedido extra pendiente del usuario y devuelve sus productos al
- * carrito (sumando a lo que ya hubiera). El reparto de hoy ya esta en
- * marcha, asi que solo se cancelan pedidos con entrega a partir de manana.
+ * Cancela un pedido pendiente del usuario y devuelve sus productos al
+ * carrito (sumando a lo que ya hubiera). Solo hasta la hora limite (20:00
+ * del dia anterior a la entrega).
  */
 export async function cancelExtraOrderAction(orderId: string): Promise<CartActionResult> {
   const { supabase, userId } = await requireUserId();
@@ -153,9 +217,9 @@ export async function cancelExtraOrderAction(orderId: string): Promise<CartActio
   if (!order || order.status !== "pending") {
     return { error: "Este pedido ya no se puede cancelar.", lines: await getCartLines(userId) };
   }
-  if (order.delivery_date <= todayIsoMadrid()) {
+  if (!isBeforeCutoff(order.delivery_date)) {
     return {
-      error: "El reparto de este pedido ya está en marcha y no se puede cancelar.",
+      error: `Los pedidos solo se pueden cancelar hasta las ${ORDER_CUTOFF_LABEL} del día anterior.`,
       lines: await getCartLines(userId),
     };
   }

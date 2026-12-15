@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_CATEGORY, isProductCategory } from "@/lib/catalog";
 
 export interface ProductActionState {
   error: string | null;
@@ -20,7 +21,8 @@ function slugify(name: string) {
 
 function readProductForm(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
-  const category = String(formData.get("category") ?? "").trim();
+  const rawCategory = String(formData.get("category") ?? "").trim();
+  const category = isProductCategory(rawCategory) ? rawCategory : DEFAULT_CATEGORY;
   const priceEuros = parseFloat(String(formData.get("price") ?? "0"));
   const description = String(formData.get("description") ?? "").trim();
   const ingredients = String(formData.get("ingredients") ?? "").trim();
@@ -42,7 +44,7 @@ export async function createProductAction(
     readProductForm(formData);
 
   if (!name) {
-    return { error: "El nombre del pan es obligatorio." };
+    return { error: "El nombre del producto es obligatorio." };
   }
   if (Number.isNaN(priceEuros) || priceEuros < 0) {
     return { error: "Introduce un precio válido." };
@@ -52,7 +54,7 @@ export async function createProductAction(
   const { error } = await supabase.from("products").insert({
     name,
     slug: slugify(name),
-    category: category || null,
+    category,
     price_cents: Math.round(priceEuros * 100),
     description: description || null,
     ingredients: ingredients || null,
@@ -84,7 +86,7 @@ export async function updateProductAction(
     readProductForm(formData);
 
   if (!name) {
-    return { error: "El nombre del pan es obligatorio." };
+    return { error: "El nombre del producto es obligatorio." };
   }
   if (Number.isNaN(priceEuros) || priceEuros < 0) {
     return { error: "Introduce un precio válido." };
@@ -95,7 +97,7 @@ export async function updateProductAction(
     .from("products")
     .update({
       name,
-      category: category || null,
+      category,
       price_cents: Math.round(priceEuros * 100),
       description: description || null,
       ingredients: ingredients || null,

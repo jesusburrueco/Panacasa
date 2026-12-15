@@ -13,6 +13,21 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      service_postal_codes: {
+        Row: {
+          postal_code: string;
+          created_at: string;
+        };
+        Insert: {
+          postal_code: string;
+          created_at?: string;
+        };
+        Update: {
+          postal_code?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       delivery_points: {
         Row: {
           id: string;
@@ -144,6 +159,8 @@ export interface Database {
           role: string;
           created_at: string;
           delivery_days: string[] | null;
+          lat: number | null;
+          lng: number | null;
         };
         Insert: {
           id: string;
@@ -157,6 +174,8 @@ export interface Database {
           role?: string;
           created_at?: string;
           delivery_days?: string[] | null;
+          lat?: number | null;
+          lng?: number | null;
         };
         Update: {
           id?: string;
@@ -170,6 +189,8 @@ export interface Database {
           role?: string;
           created_at?: string;
           delivery_days?: string[] | null;
+          lat?: number | null;
+          lng?: number | null;
         };
         Relationships: [
           {
@@ -250,6 +271,7 @@ export interface Database {
           commercial_day_price_cents: number | null;
           commercial_day_promo_cents: number | null;
           promo_active: boolean;
+          features: string[];
         };
         Insert: {
           id?: string;
@@ -271,6 +293,7 @@ export interface Database {
           commercial_day_price_cents?: number | null;
           commercial_day_promo_cents?: number | null;
           promo_active?: boolean;
+          features?: string[];
         };
         Update: {
           id?: string;
@@ -292,6 +315,7 @@ export interface Database {
           commercial_day_price_cents?: number | null;
           commercial_day_promo_cents?: number | null;
           promo_active?: boolean;
+          features?: string[];
         };
         Relationships: [];
       };

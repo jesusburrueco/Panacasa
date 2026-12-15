@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   useTransition,
@@ -11,7 +12,12 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { CartLine } from "@/lib/cart";
-import { confirmExtraOrderAction, setCartQuantityAction } from "@/lib/supabase/cart-actions";
+import {
+  confirmExtraOrderAction,
+  getDeliveryOptionsAction,
+  setCartQuantityAction,
+  type DeliveryOptions,
+} from "@/lib/supabase/cart-actions";
 import { CartDrawer } from "./CartDrawer";
 
 export type CartProduct = Omit<CartLine, "quantity">;
@@ -23,6 +29,10 @@ interface CartContextValue {
   error: string | null;
   isConfirming: boolean;
   confirmedDate: string | null;
+  /** Fechas de entrega disponibles (null mientras se cargan). */
+  deliveryOptions: DeliveryOptions | null;
+  selectedDate: string | null;
+  selectDate: (date: string) => void;
   open: () => void;
   close: () => void;
   quantityOf: (productId: string) => number;
@@ -56,6 +66,25 @@ export function CartProvider({
   const [error, setError] = useState<string | null>(null);
   const [confirmedDate, setConfirmedDate] = useState<string | null>(null);
   const [isConfirming, startConfirm] = useTransition();
+  const [deliveryOptions, setDeliveryOptions] = useState<DeliveryOptions | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  // Las fechas dependen de la hora (limite de las 20:00): se piden cada vez
+  // que se abre la cesta, nunca se cachean.
+  useEffect(() => {
+    if (!isOpen || !isAuthenticated) return;
+    let cancelled = false;
+    getDeliveryOptionsAction().then((options) => {
+      if (cancelled) return;
+      setDeliveryOptions(options);
+      setSelectedDate((current) =>
+        current && options.dates.includes(current) ? current : (options.dates[0] ?? null)
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isAuthenticated]);
   // Solo la ultima respuesta del servidor reconcilia el estado: si el
   // usuario pulsa +/- varias veces seguidas no se "rebobina" la cantidad.
   const requestId = useRef(0);
@@ -95,12 +124,18 @@ export function CartProvider({
   const confirmOrder = useCallback(() => {
     setError(null);
     startConfirm(async () => {
-      const result = await confirmExtraOrderAction();
+      const result = await confirmExtraOrderAction(selectedDate);
       setLines(result.lines);
       setError(result.error);
       setConfirmedDate(result.deliveryDate);
+      if (result.error) {
+        // La hora limite puede haber pasado con la cesta abierta.
+        const options = await getDeliveryOptionsAction();
+        setDeliveryOptions(options);
+        setSelectedDate(options.dates[0] ?? null);
+      }
     });
-  }, []);
+  }, [selectedDate]);
 
   const open = useCallback(() => setIsOpen(true), []);
   const replaceLines = useCallback((next: CartLine[]) => {
@@ -120,6 +155,9 @@ export function CartProvider({
     error,
     isConfirming,
     confirmedDate,
+    deliveryOptions,
+    selectedDate,
+    selectDate: setSelectedDate,
     open,
     close,
     quantityOf,

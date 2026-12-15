@@ -14,10 +14,9 @@ export default async function LogisticaPage({
   const date = fecha && ISO_DATE.test(fecha) ? fecha : todayIsoMadrid();
 
   const supabase = await createClient();
-  // El albaran no se guarda: se recalcula en cada visita con las
-  // suscripciones activas y los dias de entrega de cada perfil.
-  const [{ data: zones }, { data: workers }, { data: routes }, albaran, weekly] = await Promise.all([
-    supabase.from("delivery_zones").select("*").order("name"),
+  // El albaran no se guarda: se recalcula en cada visita con los pedidos de
+  // los clientes para la fecha elegida.
+  const [{ data: workers }, { data: routes }, albaran, weekly] = await Promise.all([
     supabase.from("delivery_workers").select("*").order("name"),
     supabase
       .from("delivery_routes")
@@ -25,13 +24,12 @@ export default async function LogisticaPage({
       .eq("delivery_date", date)
       .order("created_at"),
     getAlbaranData(date),
-    getWeeklySummary(),
+    getWeeklySummary(date),
   ]);
 
   return (
     <LogisticaManager
       date={date}
-      zones={zones ?? []}
       workers={workers ?? []}
       routes={routes ?? []}
       albaran={albaran}

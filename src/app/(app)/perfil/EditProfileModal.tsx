@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import type { Tables } from "@/lib/supabase/types";
 import {
   updateProfileAction,
@@ -11,17 +10,10 @@ import {
 } from "@/lib/supabase/profile-actions";
 
 type Profile = Tables<"profiles">;
-type DeliveryZone = Tables<"delivery_zones">;
 
 const initialState: ProfileActionState = { error: null };
 
-export function EditProfileModal({
-  profile,
-  deliveryZones,
-}: {
-  profile: Profile;
-  deliveryZones: DeliveryZone[];
-}) {
+export function EditProfileModal({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, isPending] = useActionState(updateProfileAction, initialState);
   const wasPending = useRef(false);
@@ -49,7 +41,7 @@ export function EditProfileModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-outline-variant p-6">
-              <h3 className="font-serif text-headline-sm text-primary">Editar Perfil</h3>
+              <h3 className="font-heading text-headline-sm text-on-surface">Editar Perfil</h3>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -64,7 +56,7 @@ export function EditProfileModal({
               {state.error && (
                 <p
                   role="alert"
-                  className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+                  className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
                 >
                   {state.error}
                 </p>
@@ -86,19 +78,6 @@ export function EditProfileModal({
                   defaultValue={profile.postal_code ?? ""}
                 />
               </div>
-              <Select
-                label="Zona de reparto"
-                name="deliveryZoneId"
-                defaultValue={profile.delivery_zone_id ?? ""}
-              >
-                <option value="">Sin definir</option>
-                {deliveryZones.map((zone) => (
-                  <option key={zone.id} value={zone.id}>
-                    {zone.name}
-                  </option>
-                ))}
-              </Select>
-
               <div className="flex justify-end gap-4 pt-2">
                 <button
                   type="button"

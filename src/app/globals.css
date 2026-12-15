@@ -3,19 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --background: #fefccf;
-  --foreground: #1d1d03;
-
-  /* Google Fonts: EB Garamond (titulos) y Be Vietnam Pro (cuerpo).
-     Se cargan via next/font/google en layout.tsx, que expone estas variables. */
-  --font-eb-garamond: "EB Garamond", Georgia, serif;
-  --font-be-vietnam-pro: "Be Vietnam Pro", Helvetica, Arial, sans-serif;
+  --background: #ffffff;
+  --foreground: #111317;
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-on-surface;
-    font-family: var(--font-be-vietnam-pro), Helvetica, Arial, sans-serif;
+    @apply bg-background font-sans text-on-surface;
   }
 
   h1,
@@ -24,7 +22,17 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-eb-garamond), Georgia, serif;
+    font-family: var(--font-heading), Helvetica, Arial, sans-serif;
+  }
+}
+
+@layer utilities {
+  /* Filas con scroll horizontal (carruseles de categorias y productos). */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -43,6 +51,14 @@
   font-variation-settings:
     "FILL" 0,
     "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
+.icon-fill {
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 500,
     "GRAD" 0,
     "opsz" 24;
 }

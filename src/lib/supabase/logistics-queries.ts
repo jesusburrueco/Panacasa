@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ALL_DAYS } from "@/lib/constants";
 import {
   NO_ZONE_ID,
+  addDaysIso,
   weekdayNameEs,
   type AlbaranAddressGroup,
   type AlbaranCustomerRow,
@@ -141,7 +142,7 @@ export async function getAlbaranData(date: string): Promise<AlbaranSummary> {
     const units = items.reduce((sum, item) => sum + item.quantity, 0);
     const zone = getZone(
       profile?.delivery_zone_id ?? NO_ZONE_ID,
-      profile?.delivery_zones?.name ?? "Sin zona asignada"
+      profile?.delivery_zones?.name ?? "Reparto a domicilio"
     );
 
     const address = profile?.address?.trim() || "Sin dirección";
@@ -177,8 +178,10 @@ export async function getAlbaranData(date: string): Promise<AlbaranSummary> {
     }
   };
 
+  // Modelo delivery: las suscripciones nuevas no llevan productos fijos (todo
+  // llega por pedidos). Solo las antiguas con panes fijos aportan lineas.
   for (const sub of subscriptions) {
-    if (!sub.deliveryDays.includes(weekday)) continue;
+    if (sub.items.length === 0 || !sub.deliveryDays.includes(weekday)) continue;
     addLines(sub.userId, sub.profile, sub.items);
   }
 
@@ -192,10 +195,10 @@ export async function getAlbaranData(date: string): Promise<AlbaranSummary> {
     addLines(order.user_id, order.profiles, items);
   }
 
-  // Las rutas solo se listan en zonas con entregas: una ruta asignada a una
-  // zona sin clientes ese dia no aporta nada al albaran.
+  // Las rutas solo se listan en grupos con entregas. Sin zonas de reparto,
+  // una ruta sin zona cubre el grupo general "Reparto a domicilio".
   for (const route of routes ?? []) {
-    const zone = route.zone_id ? zoneMap.get(route.zone_id) : undefined;
+    const zone = zoneMap.get(route.zone_id ?? NO_ZONE_ID);
     zone?.routes.push({
       routeId: route.id,
       workerName: route.delivery_workers?.name ?? "Sin asignar",
@@ -210,7 +213,7 @@ export async function getAlbaranData(date: string): Promise<AlbaranSummary> {
       ...zone,
       addresses: Array.from(addressMap.values()).sort((a, b) => collator.compare(a.address, b.address)),
     }))
-    // "Sin zona asignada" al final, para que salte a la vista.
+    // El grupo general (sin zona) al final.
     .sort((a, b) =>
       a.zoneId === NO_ZONE_ID ? 1 : b.zoneId === NO_ZONE_ID ? -1 : collator.compare(a.zoneName, b.zoneName)
     );
@@ -230,15 +233,47 @@ export async function getAlbaranData(date: string): Promise<AlbaranSummary> {
   };
 }
 
-/** Barras y clientes de cada dia de la semana, con las suscripciones activas de hoy. */
-export async function getWeeklySummary(): Promise<WeeklyDaySummary[]> {
-  const subscriptions = await getActiveDeliverySubscriptions();
-  return ALL_DAYS.map((day) => {
-    const forDay = subscriptions.filter((sub) => sub.deliveryDays.includes(day));
-    return {
-      day,
-      totalBarras: forDay.reduce((sum, sub) => sum + sub.totalUnidades, 0),
-      totalClientes: forDay.length,
-    };
+/**
+ * Productos y clientes de cada dia de la semana (lunes a domingo) que
+ * contiene `date`: pedidos no cancelados de esa semana, mas los panes fijos
+ * de suscripciones antiguas.
+ */
+export async function getWeeklySummary(date: string): Promise<WeeklyDaySummary[]> {
+  const mondayOffset = (ALL_DAYS as readonly string[]).indexOf(weekdayNameEs(date));
+  const monday = addDaysIso(date, -mondayOffset);
+  const sunday = addDaysIso(monday, 6);
+
+  const supabase = await createClient();
+  const [subscriptions, { data: orders, error }] = await Promise.all([
+    getActiveDeliverySubscriptions(),
+    supabase
+      .from("extra_orders")
+      .select("user_id, delivery_date, extra_order_items ( quantity )")
+      .gte("delivery_date", monday)
+      .lte("delivery_date", sunday)
+      .neq("status", "cancelled"),
+  ]);
+
+  if (error) {
+    console.error("[getWeeklySummary] Supabase error:", error);
+  }
+
+  return ALL_DAYS.map((day, index) => {
+    const dayDate = addDaysIso(monday, index);
+    const customers = new Set<string>();
+    let units = 0;
+
+    for (const sub of subscriptions) {
+      if (sub.items.length === 0 || !sub.deliveryDays.includes(day)) continue;
+      customers.add(sub.userId);
+      units += sub.totalUnidades;
+    }
+    for (const order of orders ?? []) {
+      if (order.delivery_date !== dayDate) continue;
+      customers.add(order.user_id);
+      units += order.extra_order_items.reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    return { day, totalBarras: units, totalClientes: customers.size };
   });
 }

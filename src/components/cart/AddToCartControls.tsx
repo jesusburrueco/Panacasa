@@ -1,20 +1,34 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useCart, type CartProduct } from "./CartProvider";
 import { QuantityStepper } from "./QuantityStepper";
 
-/** Boton "Añadir al carrito" que pasa a controles +/- cuando ya esta en el carrito. */
-export function AddToCartControls({ product }: { product: CartProduct }) {
+/**
+ * Boton "+" circular (añadir rapido) que pasa a contador -/+ cuando el
+ * producto ya esta en la cesta.
+ */
+export function AddToCartControls({
+  product,
+  className,
+}: {
+  product: CartProduct;
+  className?: string;
+}) {
   const { quantityOf, setQuantity } = useCart();
   const quantity = quantityOf(product.productId);
 
   if (quantity > 0) {
     return (
-      <QuantityStepper
-        quantity={quantity}
-        label={product.name}
-        onChange={(next) => setQuantity(product, next)}
-      />
+      <div className={cn("animate-pop-in", className)}>
+        <QuantityStepper
+          size="sm"
+          tone="solid"
+          quantity={quantity}
+          label={product.name}
+          onChange={(next) => setQuantity(product, next)}
+        />
+      </div>
     );
   }
 
@@ -22,10 +36,13 @@ export function AddToCartControls({ product }: { product: CartProduct }) {
     <button
       type="button"
       onClick={() => setQuantity(product, 1)}
-      className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-sans text-label-md text-on-primary shadow-soft transition-all hover:bg-primary-container active:scale-95"
+      aria-label={`Añadir ${product.name} a la cesta`}
+      className={cn(
+        "flex h-10 w-10 items-center justify-center rounded-full bg-surface text-on-surface shadow-soft-lg ring-1 ring-black/5 transition-all hover:scale-105 hover:bg-primary hover:text-on-primary active:scale-95",
+        className
+      )}
     >
-      <span className="material-symbols-outlined text-[20px]">add_shopping_cart</span>
-      Añadir al carrito
+      <span className="material-symbols-outlined">add</span>
     </button>
   );
 }

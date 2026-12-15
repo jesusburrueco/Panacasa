@@ -27,7 +27,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             aria-invalid={Boolean(error)}
             className={cn(
-              "w-full appearance-none rounded-DEFAULT border-none bg-surface-container-low px-4 py-3.5 pr-10 font-sans text-body-md text-on-surface shadow-inset transition-all focus:outline-none focus:ring-2 focus:ring-primary-container/20",
+              "w-full appearance-none rounded border-none bg-surface-container-low px-4 py-3.5 pr-10 font-sans text-body-md text-on-surface shadow-inset transition-all focus:outline-none focus:ring-2 focus:ring-primary-container/20",
               error && "ring-2 ring-error/60 focus:ring-error/60",
               className
             )}

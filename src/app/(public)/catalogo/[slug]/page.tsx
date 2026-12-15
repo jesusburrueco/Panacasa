@@ -2,10 +2,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/Badge";
-import { MobileNav } from "@/components/layout/MobileNav";
 import { formatPrice } from "@/lib/utils";
 import { ContactOptions } from "@/components/shared/ContactOptions";
 import { AddToSubscriptionControls } from "./AddToSubscriptionControls";
+import { categoryLabel } from "@/lib/catalog";
+import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 
 const INGREDIENT_ICONS = ["grass", "water_drop", "bakery_dining"] as const;
 
@@ -73,16 +74,16 @@ export default async function ProductoDetailPage({
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div>
                 {product.category && (
-                  <Badge variant="neutral" className="mb-2 capitalize">
-                    {product.category}
+                  <Badge variant="neutral" className="mb-2">
+                    {categoryLabel(product.category)}
                   </Badge>
                 )}
-                <h1 className="font-serif text-display-lg-mobile leading-tight text-primary md:text-display-lg">
+                <h1 className="font-heading text-display-lg-mobile leading-tight text-on-surface md:text-display-lg">
                   {product.name}
                 </h1>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-headline-sm text-on-surface-variant">
+                <span className="font-heading text-headline-sm text-on-surface-variant">
                   {formatPrice(product.price_cents)}
                 </span>
                 <span className="font-sans text-label-md text-outline">/ unidad</span>
@@ -113,10 +114,11 @@ export default async function ProductoDetailPage({
               </div>
             )}
 
-            {/* Sugerencia de maridaje */}
+            {/* Sugerencia de maridaje (solo panaderia) */}
+            {product.category === "panaderia" && (
             <div className="mt-12 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
               <div className="order-2 md:order-1">
-                <h3 className="mb-4 font-serif text-headline-sm text-primary">
+                <h3 className="mb-4 font-heading text-headline-sm text-on-surface">
                   Sugerencia de maridaje
                 </h3>
                 <p className="mb-4 font-sans text-body-md text-on-surface-variant">
@@ -146,6 +148,17 @@ export default async function ProductoDetailPage({
                 </div>
               )}
             </div>
+            )}
+
+            {product.category !== "panaderia" && product.tags?.length > 0 && (
+              <div className="mt-10 flex flex-wrap gap-2">
+                {product.tags.map((tag) => (
+                  <Badge key={tag} variant="outline">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
 
             <AddToSubscriptionControls
               product={{
@@ -157,7 +170,7 @@ export default async function ProductoDetailPage({
               }}
             />
             <p className="mt-6 text-center font-sans text-label-sm italic text-on-surface-variant/70 sm:text-left">
-              * Entrega a domicilio los días que elijas en tu perfil.
+              * Pide antes de las {ORDER_CUTOFF_LABEL} del día anterior y te lo llevamos a casa.
             </p>
 
             <div className="mt-12 flex flex-col gap-6 rounded-lg bg-surface-container p-6 shadow-soft lg:flex-row lg:items-center lg:justify-between md:p-8">
@@ -166,8 +179,8 @@ export default async function ProductoDetailPage({
                   support_agent
                 </span>
                 <div>
-                  <h3 className="font-serif text-headline-sm text-primary">
-                    ¿Dudas sobre este pan? Contáctanos
+                  <h3 className="font-heading text-headline-sm text-on-surface">
+                    ¿Dudas sobre este producto? Contáctanos
                   </h3>
                   <p className="mt-1 font-sans text-body-md text-on-surface-variant">
                     Alérgenos, conservación o pedidos especiales: te respondemos encantados.
@@ -177,13 +190,12 @@ export default async function ProductoDetailPage({
               <ContactOptions
                 className="lg:shrink-0"
                 subject={`Consulta sobre ${product.name}`}
-                message={`Hola, tengo una duda sobre el pan "${product.name}".`}
+                message={`Hola, tengo una duda sobre el producto "${product.name}".`}
               />
             </div>
           </div>
         </section>
       </main>
-      <MobileNav />
     </>
   );
 }

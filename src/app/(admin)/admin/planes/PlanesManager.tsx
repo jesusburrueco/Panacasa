@@ -1,18 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Tables } from "@/lib/supabase/types";
-import {
-  DAYS_OF_WEEK,
-  MAX_BREADS_PER_DAY,
-  deliveryModeDays,
-  formatDeliveryDays,
-  sortDays,
-  type DayOfWeek,
-  type DeliveryMode,
-} from "@/lib/constants";
+import { DAYS_OF_WEEK, type DayOfWeek, type DeliveryMode } from "@/lib/constants";
 import { DeliveryModeSelector } from "@/components/shared/DeliveryModeSelector";
+import { planFeatures } from "@/components/plan/PlanCard";
 import {
   createPlanAction,
   deletePlanAction,
@@ -20,12 +13,11 @@ import {
   updatePlanAction,
   type PlanActionState,
 } from "@/lib/supabase/plan-actions";
-import { PLAN_MODALITIES, getPlanPrice, modalityFromDays } from "@/lib/plan-pricing";
+import { planDays, planDaysLabel, planModality } from "@/lib/plan-pricing";
 
 type Plan = Tables<"subscription_plans">;
 
 const initialState: PlanActionState = { error: null };
-const BREADS_OPTIONS = [1, 2, 3] as const;
 
 const inputClass =
   "mt-1 block w-full rounded-lg border border-outline-variant bg-surface p-3 font-sans text-body-md shadow-inset focus:border-primary focus:ring-2 focus:ring-primary";
@@ -37,7 +29,7 @@ export function PlanesManager({ plans }: { plans: Plan[] }) {
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <OverLimitNotice />
+        <InfoNotice />
         <button
           type="button"
           onClick={() => setModalPlan(null)}
@@ -60,8 +52,8 @@ export function PlanesManager({ plans }: { plans: Plan[] }) {
       ) : (
         <div className="overflow-hidden rounded-lg bg-surface-container-low shadow-soft">
           {/* Cabecera de tabla (solo desktop) */}
-          <div className="hidden grid-cols-[2fr_1fr_1.6fr_1fr_1fr_auto] gap-4 border-b border-outline-variant px-6 py-4 lg:grid">
-            {["Plan", "Precios / semana", "Días de reparto", "Barras/día", "Estado", ""].map(
+          <div className="hidden grid-cols-[2fr_1fr_1.6fr_2fr_1fr_auto] gap-4 border-b border-outline-variant px-6 py-4 lg:grid">
+            {["Plan", "Cuota", "Días de reparto", "Ventajas", "Estado", ""].map(
               (heading) => (
                 <span
                   key={heading}
@@ -75,18 +67,17 @@ export function PlanesManager({ plans }: { plans: Plan[] }) {
 
           <ul className="divide-y divide-outline-variant/50">
             {plans.map((plan) => {
-              const days = sortDays(plan.delivery_days_of_week ?? [])
-              const weeklyTotal = days.length * plan.breads_per_day;
+              const days = planDays(plan);
               return (
                 <li
                   key={plan.id}
                   className={cn(
-                    "grid grid-cols-1 gap-4 px-6 py-5 transition-colors hover:bg-surface-container lg:grid-cols-[2fr_1fr_1.6fr_1fr_1fr_auto] lg:items-center",
+                    "grid grid-cols-1 gap-4 px-6 py-5 transition-colors hover:bg-surface-container lg:grid-cols-[2fr_1fr_1.6fr_2fr_1fr_auto] lg:items-center",
                     !plan.is_active && "opacity-60"
                   )}
                 >
                   <div>
-                    <h3 className="font-serif text-headline-sm text-primary">{plan.name}</h3>
+                    <h3 className="font-heading text-headline-sm text-on-surface">{plan.name}</h3>
                     {plan.description && (
                       <p className="line-clamp-2 font-sans text-label-sm text-on-surface-variant">
                         {plan.description}
@@ -94,23 +85,28 @@ export function PlanesManager({ plans }: { plans: Plan[] }) {
                     )}
                   </div>
 
-                  <PlanPricesSummary plan={plan} />
+                  <p className="font-sans text-label-md text-on-surface">
+                    <span className="font-heading text-headline-sm">{formatPrice(plan.price_cents)}</span>
+                    <span className="text-on-surface-variant"> /mes</span>
+                  </p>
 
                   <div className="space-y-2">
                     <DayChips days={days} />
                     <p className="font-sans text-label-sm text-on-surface-variant">
-                      {formatDeliveryDays(days)}
+                      {planDaysLabel(plan)}
                     </p>
                   </div>
 
-                  <div>
-                    <p className="font-sans text-label-md text-on-surface">
-                      {plan.breads_per_day} {plan.breads_per_day === 1 ? "barra" : "barras"}/día
-                    </p>
-                    <p className="font-sans text-label-sm text-tertiary">
-                      {weeklyTotal} barras/semana
-                    </p>
-                  </div>
+                  <ul className="space-y-1 font-sans text-label-sm text-on-surface-variant">
+                    {planFeatures(plan).map((feature) => (
+                      <li key={feature} className="flex items-start gap-1.5">
+                        <span className="material-symbols-outlined text-[16px] text-primary-container">
+                          check
+                        </span>
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
 
                   <label className="relative inline-flex w-fit cursor-pointer items-center gap-3">
                     <input
@@ -156,45 +152,13 @@ export function PlanesManager({ plans }: { plans: Plan[] }) {
   );
 }
 
-function PlanPricesSummary({ plan }: { plan: Plan }) {
-  return (
-    <div className="space-y-1">
-      {PLAN_MODALITIES.map((modality) => {
-        const price = getPlanPrice(plan, modality.value);
-        return (
-          <p key={modality.value} className="flex items-baseline gap-2 font-sans text-label-md">
-            <span className="w-8 text-label-sm text-on-surface-variant">{modality.short}</span>
-            {price.regularCents == null ? (
-              <span className="text-outline">—</span>
-            ) : price.promoCents != null ? (
-              <>
-                <span className="text-tertiary">{formatPrice(price.promoCents)}</span>
-                <s className="text-label-sm text-on-surface-variant">
-                  {formatPrice(price.regularCents)}
-                </s>
-              </>
-            ) : (
-              <span className="text-on-surface">{formatPrice(price.regularCents)}</span>
-            )}
-          </p>
-        );
-      })}
-      {plan.promo_active && (
-        <span className="inline-block rounded-full bg-tertiary-container px-2 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-on-tertiary-container">
-          Promo activa
-        </span>
-      )}
-    </div>
-  );
-}
-
-function OverLimitNotice() {
+function InfoNotice() {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-tertiary/30 bg-tertiary-fixed/40 px-5 py-4">
       <span className="material-symbols-outlined text-tertiary">info</span>
       <p className="font-sans text-label-md text-on-surface">
-        Para pedidos de más de {MAX_BREADS_PER_DAY} barras diarias, el cliente debe contactar
-        directamente.
+        La cuota mensual da acceso al reparto a domicilio en los días del plan. Los productos se
+        abonan por separado en cada pedido.
       </p>
     </div>
   );
@@ -256,10 +220,8 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
   const wasPending = useRef(false);
 
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>(() =>
-    plan ? modalityFromDays(plan.delivery_days_of_week) : "weekdays"
+    plan ? planModality(plan) : "weekdays"
   );
-  const days = deliveryModeDays(deliveryMode);
-  const [breadsPerDay, setBreadsPerDay] = useState(plan?.breads_per_day ?? 1);
 
   useEffect(() => {
     if (wasPending.current && !isPending && !state.error) {
@@ -267,8 +229,6 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
     }
     wasPending.current = isPending;
   }, [isPending, state.error, onClose]);
-
-  const weeklyTotal = days.length * breadsPerDay;
 
   return (
     <div
@@ -283,7 +243,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-outline-variant p-6">
-          <h3 id="plan-modal-title" className="font-serif text-headline-sm text-primary">
+          <h3 id="plan-modal-title" className="font-heading text-headline-sm text-on-surface">
             {plan ? "Editar Plan" : "Crear Plan"}
           </h3>
           <button
@@ -300,7 +260,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
           {state.error && (
             <p
               role="alert"
-              className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+              className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
             >
               {state.error}
             </p>
@@ -312,138 +272,51 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
               name="name"
               type="text"
               required
-              placeholder="Plan Semanal Completo"
+              placeholder="PanAcasa Hogar"
               defaultValue={plan?.name}
               className={inputClass}
             />
           </label>
 
-          <PriceSection
-            title="Precios regulares"
-            description="Precio semanal según la modalidad de reparto."
-          >
-            <PriceField
-              name="priceWeekdays"
-              label="Lunes a Viernes (€/semana)"
-              placeholder="12.50"
-              cents={plan?.price_weekdays_cents ?? plan?.weekly_price_cents}
+          <label className="block">
+            <span className="font-sans text-label-md text-on-surface-variant">
+              Cuota mensual (€/mes)
+            </span>
+            <input
+              name="monthlyPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              placeholder="6.90"
+              defaultValue={plan ? (plan.price_cents / 100).toFixed(2) : undefined}
+              className={inputClass}
             />
-            <PriceField
-              name="priceFullWeek"
-              label="Lunes a Lunes (€/semana)"
-              placeholder="16.90"
-              cents={plan?.price_full_week_cents}
-            />
-          </PriceSection>
-
-          <PriceSection
-            title="Precios promocionales"
-            description="Con la promo activa, el precio regular se muestra tachado."
-          >
-            <PriceField
-              name="promoWeekdays"
-              label="Promo Lunes a Viernes (€/semana)"
-              placeholder="9.90"
-              cents={plan?.promo_weekdays_cents}
-            />
-            <PriceField
-              name="promoFullWeek"
-              label="Promo Lunes a Lunes (€/semana)"
-              placeholder="13.90"
-              cents={plan?.promo_full_week_cents}
-            />
-            <label className="relative inline-flex w-fit cursor-pointer items-center gap-3 sm:col-span-2">
-              <input
-                name="promoActive"
-                type="checkbox"
-                defaultChecked={plan?.promo_active ?? false}
-                className="peer sr-only"
-              />
-              <div className="relative h-6 w-11 rounded-full bg-surface-variant transition-colors peer-checked:bg-tertiary peer-focus-visible:ring-2 peer-focus-visible:ring-primary" />
-              <div className="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
-              <span className="font-sans text-label-md text-on-surface-variant">
-                Promoción activa
-              </span>
-            </label>
-          </PriceSection>
-
-          <PriceSection
-            title="Precios comerciales"
-            description='Lectura comercial por día ("Solo 0,90 € al día").'
-          >
-            <PriceField
-              name="commercialDayPrice"
-              label="Precio por día (€)"
-              placeholder="0.90"
-              cents={plan?.commercial_day_price_cents}
-            />
-            <PriceField
-              name="commercialDayPromo"
-              label="Precio por día con oferta (€)"
-              placeholder="0.70"
-              cents={plan?.commercial_day_promo_cents}
-            />
-          </PriceSection>
+          </label>
 
           <fieldset>
             <legend className="mb-2 font-sans text-label-md text-on-surface-variant">
               Días de reparto
             </legend>
             <DeliveryModeSelector name="deliveryMode" value={deliveryMode} onChange={setDeliveryMode} />
-            {days.map((day) => (
-              <input key={day} type="hidden" name="days" value={day} />
-            ))}
           </fieldset>
 
-          <fieldset>
-            <legend className="font-sans text-label-md text-on-surface-variant">
-              Barras por día
-            </legend>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {BREADS_OPTIONS.map((option) => (
-                <label key={option} className="cursor-pointer">
-                  <input
-                    type="radio"
-                    name="breadsPerDay"
-                    value={option}
-                    checked={breadsPerDay === option}
-                    onChange={() => setBreadsPerDay(option)}
-                    className="peer sr-only"
-                  />
-                  <span
-                    className={cn(
-                      "flex items-center justify-center gap-2 rounded-full py-3 font-sans text-label-md transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-primary",
-                      breadsPerDay === option
-                        ? "bg-primary text-on-primary shadow-soft"
-                        : "bg-surface text-on-surface-variant hover:bg-surface-variant"
-                    )}
-                  >
-                    <span className="material-symbols-outlined text-[18px]">bakery_dining</span>
-                    {option}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex items-center justify-between rounded-lg bg-surface-container-high px-5 py-4">
+          <label className="block">
             <span className="font-sans text-label-md text-on-surface-variant">
-              Total por semana
-              <span className="block font-sans text-label-sm text-outline">
-                {days.length} {days.length === 1 ? "día" : "días"} × {breadsPerDay}{" "}
-                {breadsPerDay === 1 ? "barra" : "barras"}/día
-              </span>
+              Ventajas (una por línea)
             </span>
-            <span className="font-serif text-headline-md text-primary">
-              {weeklyTotal} <span className="text-body-md">barras</span>
+            <textarea
+              name="features"
+              rows={4}
+              placeholder={"Lunes a viernes\nEntregas a domicilio\nAcceso a todo el catálogo"}
+              defaultValue={plan?.features?.join("\n") ?? ""}
+              className={inputClass}
+            />
+            <span className="mt-1 block font-sans text-label-sm text-outline">
+              Se muestran con un check en la tarjeta del plan. Debajo siempre aparece
+              &quot;Productos abonados por separado.&quot;
             </span>
-          </div>
-
-          <p className="flex items-start gap-2 font-sans text-label-sm text-tertiary">
-            <span className="material-symbols-outlined text-[18px]">info</span>
-            Para pedidos de más de {MAX_BREADS_PER_DAY} barras diarias, el cliente debe contactar
-            directamente.
-          </p>
+          </label>
 
           <label className="block">
             <span className="font-sans text-label-md text-on-surface-variant">
@@ -453,7 +326,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
               name="description"
               rows={2}
               maxLength={280}
-              placeholder="Pan recién horneado cada mañana laborable."
+              placeholder="Recibe tus pedidos en casa de lunes a viernes."
               defaultValue={plan?.description ?? ""}
               className={inputClass}
             />
@@ -481,7 +354,7 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
             </button>
             <button
               type="submit"
-              disabled={isPending || days.length === 0}
+              disabled={isPending}
               className="rounded-full bg-primary px-8 py-3 font-sans text-label-md text-on-primary shadow-lg transition-all hover:opacity-90 active:scale-95 disabled:opacity-50"
             >
               {isPending ? "Guardando..." : plan ? "Guardar Cambios" : "Crear Plan"}
@@ -490,50 +363,5 @@ function PlanModal({ plan, onClose }: { plan: Plan | null; onClose: () => void }
         </form>
       </div>
     </div>
-  );
-}
-
-function PriceSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset className="rounded-lg border border-outline-variant/60 p-4">
-      <legend className="px-1 font-serif text-body-lg text-primary">{title}</legend>
-      <p className="mb-3 font-sans text-label-sm text-on-surface-variant">{description}</p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
-    </fieldset>
-  );
-}
-
-function PriceField({
-  name,
-  label,
-  placeholder,
-  cents,
-}: {
-  name: string;
-  label: string;
-  placeholder: string;
-  cents: number | null | undefined;
-}) {
-  return (
-    <label className="block">
-      <span className="font-sans text-label-sm text-on-surface-variant">{label}</span>
-      <input
-        name={name}
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder={placeholder}
-        defaultValue={cents != null ? (cents / 100).toFixed(2) : undefined}
-        className={inputClass}
-      />
-    </label>
   );
 }

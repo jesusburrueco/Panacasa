@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useCart, type CartProduct } from "@/components/cart/CartProvider";
 
 export function AddToSubscriptionControls({ product }: { product: CartProduct }) {
   const [quantity, setQuantity] = useState(1);
   const cart = useCart();
-  const productSlug = product.slug;
 
   function addToCart() {
     cart.setQuantity(product, cart.quantityOf(product.productId) + quantity);
@@ -28,7 +26,7 @@ export function AddToSubscriptionControls({ product }: { product: CartProduct })
         <span className="font-sans text-body-lg font-bold text-primary">{quantity}</span>
         <button
           type="button"
-          onClick={() => setQuantity((q) => q + 1)}
+          onClick={() => setQuantity((q) => Math.min(20, q + 1))}
           aria-label="Añadir unidad"
           className="text-primary transition-transform hover:scale-125"
         >
@@ -36,23 +34,14 @@ export function AddToSubscriptionControls({ product }: { product: CartProduct })
         </button>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <Link
-          href={`/plan?producto=${encodeURIComponent(productSlug)}&cantidad=${quantity}`}
-          className="flex flex-1 items-center justify-center gap-3 rounded-full bg-primary-container px-8 py-4 font-sans text-label-md uppercase tracking-widest text-on-primary-container shadow-soft-lg transition-all hover:bg-primary hover:text-on-primary active:scale-95"
-        >
-          <span className="material-symbols-outlined">calendar_today</span>
-          Añadir a suscripción
-        </Link>
-        <button
-          type="button"
-          onClick={addToCart}
-          className="flex flex-1 items-center justify-center gap-3 rounded-full border-2 border-primary px-8 py-4 font-sans text-label-md uppercase tracking-widest text-primary transition-all hover:bg-primary/5 active:scale-95"
-        >
-          <span className="material-symbols-outlined">shopping_cart</span>
-          Compra única
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={addToCart}
+        className="flex w-full items-center justify-center gap-3 rounded-full bg-primary-container px-8 py-4 font-sans text-label-md uppercase tracking-widest text-on-primary-container shadow-soft-lg transition-all hover:bg-primary hover:text-on-primary active:scale-95 sm:w-auto sm:self-start"
+      >
+        <span className="material-symbols-outlined">shopping_basket</span>
+        Añadir a la cesta
+      </button>
     </div>
   );
 }

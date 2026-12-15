@@ -20,7 +20,7 @@ export default async function LoginPage({
         <section className="flex flex-col justify-center p-8 md:p-16">
           <div className="mx-auto w-full max-w-md space-y-8">
             <div className="space-y-2 text-center md:text-left">
-              <h1 className="font-serif text-headline-md text-primary">
+              <h1 className="font-heading text-headline-md text-on-surface">
                 Bienvenido de nuevo
               </h1>
               <p className="font-sans text-body-md text-on-surface-variant">
@@ -29,7 +29,7 @@ export default async function LoginPage({
             </div>
 
             {error === "confirmacion" && (
-              <p className="rounded-DEFAULT bg-tertiary-fixed px-4 py-3 font-sans text-label-md text-on-tertiary-fixed">
+              <p className="rounded bg-tertiary-fixed px-4 py-3 font-sans text-label-md text-on-tertiary-fixed">
                 No pudimos confirmar tu correo. Pide un nuevo enlace o
                 inténtalo de nuevo.
               </p>
@@ -38,7 +38,7 @@ export default async function LoginPage({
             <div className="flex flex-col gap-4">
               <button
                 type="button"
-                className="flex w-full items-center justify-center gap-3 rounded-DEFAULT border-2 border-outline-variant px-6 py-3.5 font-sans text-label-md text-on-surface-variant transition-all duration-200 hover:bg-surface-container active:scale-[0.98]"
+                className="flex w-full items-center justify-center gap-3 rounded border-2 border-outline-variant px-6 py-3.5 font-sans text-label-md text-on-surface-variant transition-all duration-200 hover:bg-surface-container active:scale-[0.98]"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -62,7 +62,7 @@ export default async function LoginPage({
               </button>
               <button
                 type="button"
-                className="flex w-full items-center justify-center gap-3 rounded-DEFAULT border-2 border-outline-variant px-6 py-3.5 font-sans text-label-md text-on-surface-variant transition-all duration-200 hover:bg-surface-container active:scale-[0.98]"
+                className="flex w-full items-center justify-center gap-3 rounded border-2 border-outline-variant px-6 py-3.5 font-sans text-label-md text-on-surface-variant transition-all duration-200 hover:bg-surface-container active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
                   apps
@@ -94,7 +94,7 @@ export default async function LoginPage({
         <section className="relative hidden overflow-hidden border-l border-outline-variant md:block">
           <Image
             src={promoImage}
-            alt="Pan de masa madre artesanal recien horneado"
+            alt="Desayuno con pan recién horneado"
             fill
             sizes="50vw"
             className="object-cover"
@@ -102,11 +102,11 @@ export default async function LoginPage({
           <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent" />
           <div className="relative z-10 flex h-full flex-col justify-end gap-6 p-12">
             <div className="space-y-3">
-              <h2 className="font-serif text-headline-md text-white">
-                Únete a la familia PanACasa
+              <h2 className="font-heading text-headline-md text-white">
+                Únete a PanAcasa
               </h2>
               <p className="font-sans text-body-md text-white/80">
-                Suscríbete para recibir pan artesanal en la puerta de tu casa
+                Pan, bollería, desayunos y mucho más en la puerta de tu casa
                 cada mañana.
               </p>
             </div>

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAlbaranData } from "@/lib/supabase/logistics-queries";
 import { albaranWorkbookToBase64 } from "@/lib/logistics/excel";
 import { buildRouteMessage } from "@/lib/logistics/whatsapp";
-import { formatDateEs } from "@/lib/logistics/types";
+import { NO_ZONE_ID, formatDateEs } from "@/lib/logistics/types";
 import { sendMail } from "@/lib/logistics/mailer";
 
 export interface DownloadAlbaranResult {
@@ -46,11 +46,12 @@ export async function sendAlbaranEmailAction(date: string): Promise<SendAlbaranE
   const workerZones = new Map<string, { name: string; zoneIds: Set<string> }>();
   for (const route of routes ?? []) {
     const worker = route.delivery_workers;
-    if (!worker?.email || !route.zone_id) continue;
+    if (!worker?.email) continue;
     if (!workerZones.has(worker.email)) {
       workerZones.set(worker.email, { name: worker.name, zoneIds: new Set() });
     }
-    workerZones.get(worker.email)!.zoneIds.add(route.zone_id);
+    // Sin zona, la ruta cubre el reparto general.
+    workerZones.get(worker.email)!.zoneIds.add(route.zone_id ?? NO_ZONE_ID);
   }
 
   if (workerZones.size === 0) {
@@ -74,7 +75,7 @@ export async function sendAlbaranEmailAction(date: string): Promise<SendAlbaranE
     const body =
       zones.length > 0
         ? zones.map((zone) => buildRouteMessage({ dateEs, workerName: worker.name, zone })).join("\n\n")
-        : `RUTA ${dateEs} - ${worker.name}\nNo hay entregas programadas para tus zonas asignadas.`;
+        : `RUTA ${dateEs} - ${worker.name}\nNo hay entregas programadas para tu ruta.`;
 
     const { error } = await sendMail({
       to: email,

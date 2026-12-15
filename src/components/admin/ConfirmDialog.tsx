@@ -42,7 +42,7 @@ export function ConfirmDialog({
           <span className="material-symbols-outlined rounded-full bg-error-container p-2 text-error">
             warning
           </span>
-          <h3 id="confirm-dialog-title" className="pt-1 font-serif text-headline-sm text-on-surface">
+          <h3 id="confirm-dialog-title" className="pt-1 font-heading text-headline-sm text-on-surface">
             {title}
           </h3>
         </div>

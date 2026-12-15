@@ -7,17 +7,16 @@ export default async function AdminPlanesPage() {
     .from("subscription_plans")
     .select("*")
     .order("is_active", { ascending: false })
-    .order("weekly_price_cents", { ascending: true, nullsFirst: false });
+    .order("price_cents", { ascending: true });
 
   return (
     <main className="flex-1 px-margin-mobile py-12 md:px-margin-desktop">
       <div className="mb-12">
-        <h1 className="mb-2 font-serif text-display-lg-mobile text-primary md:text-display-lg">
+        <h1 className="mb-2 font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
           Planes de suscripción
         </h1>
         <p className="max-w-xl font-sans text-body-lg text-on-surface-variant">
-          Define qué días se reparte, cuántas barras recibe el cliente cada día y los precios
-          regulares, promocionales y comerciales de cada plan.
+          Define la cuota mensual, los días de reparto y las ventajas de cada suscripción.
         </p>
       </div>
 

@@ -2,18 +2,16 @@ import { ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 const variantClasses = {
-  primary:
-    "bg-primary text-on-primary hover:brightness-110 active:scale-95 shadow-soft",
-  secondary:
-    "bg-secondary-container text-on-secondary-container hover:brightness-95 active:scale-95",
+  primary: "bg-primary text-on-primary hover:bg-primary-container active:scale-[0.98]",
+  secondary: "bg-inverse-surface text-inverse-on-surface hover:bg-black active:scale-[0.98]",
   outline:
-    "bg-transparent border-2 border-primary text-primary hover:bg-primary/5 active:scale-95",
+    "bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low active:scale-[0.98]",
 } as const;
 
 const sizeClasses = {
-  sm: "px-4 py-2 text-label-sm",
-  md: "px-8 py-4 text-label-md",
-  lg: "px-10 py-5 text-label-md",
+  sm: "h-9 px-4 text-label-sm",
+  md: "h-12 px-6 text-label-md",
+  lg: "h-14 px-8 text-body-md font-semibold",
 } as const;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -22,7 +22,7 @@ export function RepartidoresTab({ workers }: { workers: DeliveryWorker[] }) {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-serif text-headline-sm text-primary">
+        <h2 className="font-heading text-headline-sm text-on-surface">
           Repartidores ({workers.length})
         </h2>
         <button
@@ -141,7 +141,7 @@ function WorkerModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-outline-variant p-6">
-          <h3 className="font-serif text-headline-sm text-primary">
+          <h3 className="font-heading text-headline-sm text-on-surface">
             {worker ? "Editar Repartidor" : "Añadir Repartidor"}
           </h3>
           <button
@@ -157,7 +157,7 @@ function WorkerModal({
           {state.error && (
             <p
               role="alert"
-              className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+              className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
             >
               {state.error}
             </p>

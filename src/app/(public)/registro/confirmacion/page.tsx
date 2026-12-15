@@ -6,10 +6,10 @@ export default function RegistroConfirmacionPage() {
       <span className="material-symbols-outlined rounded-full bg-primary-fixed p-4 text-4xl text-primary">
         mark_email_read
       </span>
-      <h1 className="font-serif text-headline-md text-primary">Revisa tu correo</h1>
+      <h1 className="font-heading text-headline-md text-on-surface">Revisa tu correo</h1>
       <p className="max-w-md font-sans text-body-lg text-on-surface-variant">
         Te enviamos un enlace de confirmación. Ábrelo desde tu bandeja de
-        entrada para activar tu cuenta y empezar a elegir tus panes.
+        entrada para activar tu cuenta y empezar a hacer tus pedidos.
       </p>
       <Link
         href="/login"

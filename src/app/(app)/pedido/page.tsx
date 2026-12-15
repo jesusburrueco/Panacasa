@@ -1,7 +1,7 @@
 export default function PedidoPage() {
   return (
     <main className="flex flex-1 flex-col px-margin-mobile py-section-gap md:px-margin-desktop">
-      <h1 className="font-serif text-headline-md">Finalizar pedido</h1>
+      <h1 className="font-heading text-headline-md">Finalizar pedido</h1>
     </main>
   );
 }

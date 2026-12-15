@@ -117,16 +117,48 @@ export function formatDateEs(dateIso: string): string {
   });
 }
 
+/** Hora limite (Madrid) para pedir o cancelar la entrega del dia siguiente. */
+export const ORDER_CUTOFF_HOUR = 20;
+export const ORDER_CUTOFF_LABEL = "20:00";
+
+/** Hora actual en Madrid (0-23). */
+function madridHour(): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Madrid",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date())
+  );
+}
+
 /**
- * Proxima fecha de reparto para un pedido nuevo: el reparto es antes de las
- * 8:00, asi que el de hoy ya no admite cambios y se empieza por manana.
+ * Primera fecha que todavia admite pedidos: manana si aun no son las 20:00
+ * en Madrid; si ya han pasado, pasado manana.
  */
-export function nextOrderDeliveryDate(days: readonly string[]): string | null {
-  if (days.length === 0) return null;
-  const tomorrow = addDaysIso(todayIsoMadrid(), 1);
-  for (let offset = 0; offset < 7; offset++) {
-    const date = addDaysIso(tomorrow, offset);
-    if (days.includes(weekdayNameEs(date))) return date;
+export function firstOrderableDate(): string {
+  const today = todayIsoMadrid();
+  return addDaysIso(today, madridHour() < ORDER_CUTOFF_HOUR ? 1 : 2);
+}
+
+/** Si un pedido con entrega en `dateIso` aun se puede hacer o cancelar. */
+export function isBeforeCutoff(dateIso: string): boolean {
+  return dateIso >= firstOrderableDate();
+}
+
+/** Proximas `count` fechas de reparto que aun admiten pedidos para `days`. */
+export function orderableDeliveryDates(days: readonly string[], count: number): string[] {
+  if (days.length === 0) return [];
+  const first = firstOrderableDate();
+  const result: string[] = [];
+  for (let offset = 0; result.length < count && offset < 7 * count; offset++) {
+    const date = addDaysIso(first, offset);
+    if (days.includes(weekdayNameEs(date))) result.push(date);
   }
-  return null;
+  return result;
+}
+
+/** Proxima fecha de reparto para un pedido nuevo, respetando la hora limite. */
+export function nextOrderDeliveryDate(days: readonly string[]): string | null {
+  return orderableDeliveryDates(days, 1)[0] ?? null;
 }

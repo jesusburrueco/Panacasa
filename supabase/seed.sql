@@ -26,12 +26,8 @@ select 'Almacen Logistico Sur', 'Calle de Toledo 120, Madrid', 40.3950, -3.7150,
 from public.delivery_zones where name = 'Zona Sur'
 on conflict do nothing;
 
-insert into public.subscription_plans (name, description, max_breads, delivery_frequency, price_cents, is_active)
-values
-  ('Basico', 'Ideal para probar el ritual de pan fresco.', 2, 'semanal', 1200, true),
-  ('Familiar', 'La eleccion mas popular para el hogar.', 4, 'semanal', 2200, true),
-  ('Premium', 'Panes de autor cada semana, sin limites.', 6, 'semanal', 3450, true)
-on conflict do nothing;
+-- Los planes (PanAcasa Hogar / Hogar Plus) los crea la migracion
+-- 20261215120000_delivery_concept.sql.
 
 insert into public.products
   (name, slug, description, ingredients, category, tags, price_cents, image_url, is_active)
@@ -41,7 +37,7 @@ values
     'masa-madre-clasica',
     'Corteza crujiente y miga aireada, fermentada durante 24 horas para desarrollar un perfil de sabor complejo y una digestibilidad superior. Elaborada con técnicas tradicionales que respetan el tiempo del cereal.',
     'Trigo integral, agua filtrada, sal de mar',
-    'masa-madre',
+    'panaderia',
     array['Vegano','Sin Azúcares Añadidos','Fermentación Lenta'],
     650,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuCkMZaCViJywYgjpIFPxjammEavn8yd0ggWP4vhcHC8J_Sy_FI5Bt5PBdhc3ggv97CnRyM_skaT2uTh5Z-2EStrWUGHSWgHZ12rm5ZsDe5e7Q7KBmPgdPIwaZtP9qZCt4zdips6qErgJkmImV0XMfB0Vtdz9u9OE8JZU7qaDJ04r_Pc2xrMNZhiDqt8gbaXc1CJGcNYp1CpsxHb181ErJrZ85tJezVNIlqEwq0smOK-Zjv4JKVhtqEB',
@@ -52,7 +48,7 @@ values
     'baguette-rustica',
     'Corteza crujiente y miga alveolada siguiendo la receta clásica parisina. Fermentación lenta de 12 horas sobre masa madre natural para un sabor limpio y ligeramente ácido.',
     'Harina de trigo ecológico, agua filtrada, masa madre natural',
-    'masa-madre',
+    'panaderia',
     array['Vegano','Trigo Ecológico'],
     320,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuDbB62QvD_7RTJ5G5ivvUmuQOi4qvICE_GinpHmwBWILRuFBmGLfo0ZHvWTyGGpniAEvwV3Y28zmmRpfpjUSapn1wchejSELpnuE37DdBxFKtv5g0sRSGPYDhgM0vK2vl6P2mn4gGqkTdNrc4osVE5q6Th39PeOnbStXr4y74vTkNTUQg-8AvhWYxajDf32LO6ZjzVxm8qgksepdCrM9-D-KzzXzSnbXGhPXb44zQX6_isyrlCaZxkm',
@@ -63,7 +59,7 @@ values
     'centeno-y-semillas',
     'Mezcla nutritiva de semillas de girasol, calabaza y lino sobre una base de centeno integral molido a piedra. Miga densa y sabor profundo, ideal para el desayuno.',
     'Harina de centeno integral, semillas de girasol y calabaza, agua filtrada',
-    'integral',
+    'panaderia',
     array['Integral','Alto en Fibra'],
     780,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuCA2iq2qyf6r6bKEC-Hxdu4hREfjbiWUaSZ6Xu2u4dN7oM0mbdOWlINfga3To-X3wUVLivE0KK8bV11NTGOvuBdygvXhsq213iAy7WrQGpu8tbNiV3So0mF2ZdWZGtCZPzBqUFTv-LjRlIJMbtrYFEGvhiuBicSrJU5NaUMaPfMPePyDV5gNWJURuRIpBVZ6mAd1wDdV5qy7D8paXnFBKYeuwIUj7_xLIBOQEl0BysM8KvxTwNLXgTs',
@@ -74,7 +70,7 @@ values
     'brioche-premium',
     'Textura sedosa con un 25% de mantequilla de pasto y un toque de miel de azahar. Fermentación larga en frío para un migajón suave y desmenuzable.',
     'Huevos camperos, mantequilla DOP, miel de azahar',
-    'dulce',
+    'bolleria',
     array['Mantequilla DOP'],
     900,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuD42K7oDWV2smgti-ZPALnG6PkSmQOrdeH4GLuURJwtBqBzfdaNORxUUw-h87nLS02FG8MR7iyawDonipJskCBOivtyqWf6j0eWLBO2-FGdo7V2mpgEfxUM9nxDdpL8CVsSCbw_uhN4J6XpmPwmiHVoXc3wwVS1kw_J1hDKaCiElTgyEruFXPlaM9e9PpOmtpolXNnCSmzH_HSmWZRZ2GpdOJmy2-bW4Ku1Is_33rHOTxQUMzSn6L3O',
@@ -85,7 +81,7 @@ values
     'nueces-y-arandanos',
     'Nueces tostadas y arándanos deshidratados en una miga abierta de fermentación lenta. El equilibrio perfecto entre dulzor natural y acidez de la masa madre.',
     'Nueces tostadas, arándanos deshidratados, masa madre natural',
-    'masa-madre',
+    'panaderia',
     array['Vegano','Con Frutos Secos'],
     820,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuDl-T5QfAsaimrfv2ySyjv6jc_n29SWQS_HZNyd8vb-sG7ZGb8n74NeIML52rHkGK1H8RXI7mGjO4uNfoaR5rDogUlmxaTelqr9IN_4gW8Up2gLo6Z582e8S1JOCBaZrCi3Sev1q50SdpmgO9Nu8IMhk-gB9_Mk4kMz0JijOhFK5SPNi0Ppfr4c0zky_XBI1hBBeD1F45qN5PyGohOD7WIJ3tM57Y3uWsBo2gKHwqj7pKy-jgbQyTHG',
@@ -96,7 +92,7 @@ values
     'curcuma-y-sesamo',
     'Cúrcuma fresca y sésamo negro tostado, horneados sobre masa madre natural. Un pan vibrante con propiedades antiinflamatorias y un toque terroso.',
     'Cúrcuma fresca, sésamo negro tostado, agua filtrada',
-    'masa-madre',
+    'panaderia',
     array['Vegano','Antiinflamatorio'],
     700,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuCAQeIJAW9ESIHLQfCQVg1wbqKxR_j-bfZnsJGFRaOO5KXsrBWo32mD8kjHlQg3DDH0yBGt7OcghTDFaq9O0ZgJirqcYW3JpNA8rEp0zOhiJcHvdh8-O-at8IMfXazJ1TOZH1qQHmwFd5eaPAB4RaZJdKPpOS3vgk6q-SOXEh56XxsgcE6uuYa3oKBlWv59WU33gVXkkPKaRPQoodx7rQIDJmz_uXnlF7JUZq85IyA-Z8WjT3Bavb8B',
@@ -107,7 +103,7 @@ values
     'olivas-y-romero',
     'Aceitunas verdes y romero fresco horneados en una miga elástica y aromática. Un clásico mediterráneo perfecto para acompañar quesos y embutidos.',
     'Aceitunas verdes, romero fresco, aceite de oliva virgen extra',
-    'masa-madre',
+    'panaderia',
     array['Vegano','Mediterráneo'],
     750,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuCAvIAOVKHmp0tn406p1iGw_e7-mtQ8S4VGipoyO2TnRVk3ox96aNJQ8I5fk-7Q27PCzoBqXjHK6wKQL8IzuZqrdLKPk7goqfzObhERQ8ZzlMOASN2cUuk2GFi88mN7nNIOCf5EejuIAUDFt-8VIqybAp5AIoJ6bZZ7tW49xjP1Rz_mYl-DsMHdf3ZHP_5hokWAABwRCUgiZmz4A50DwcuxkmNirTMbRUGt6QmxDKlZeekaIubQlA9J',
@@ -118,10 +114,14 @@ values
     'integral-100',
     'Harina 100% integral molida a piedra, sin aditivos, para el pan de cada día. Corteza mate y miga densa, horneada en molde para un formato perfecto en sándwiches.',
     'Harina 100% integral, agua filtrada, sal marina',
-    'integral',
+    'panaderia',
     array['Vegano','Integral','Molido a Piedra'],
     590,
     'https://lh3.googleusercontent.com/aida-public/AB6AXuDlvOay5AgoGtG5A9Eak8XJ-i8-pNItMM6Rjya6um1Kwnmi2EXb07l-wEJCBxdtgymvw7JIzBQkjXf8Dqgc8_Zu-42sLIAYPSstNdvHBjKXMGWMKcmb4fSb_-gvnBIXXW7WggsHS_wsaMxoPmTkiTG_--ODeadqg6VqR6UmbIo44_5iUiOVNeB5U-ES3Gia4s2tULJRhrrMOnR9Qr7vGyGZq6_BxfT6VCqPWC69y0LjGQKTfzAfviJU',
     true
   )
 on conflict (slug) do nothing;
+
+insert into public.service_postal_codes (postal_code)
+values ('28001'), ('28004'), ('28012'), ('28013')
+on conflict do nothing;

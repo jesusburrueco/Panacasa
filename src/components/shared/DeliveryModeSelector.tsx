@@ -54,7 +54,7 @@ export function DeliveryModeSelector({
               {selected ? "check_circle" : "radio_button_unchecked"}
             </span>
             <span className="pr-8">
-              <span className="block font-serif text-headline-sm text-primary">{mode.label}</span>
+              <span className="block font-heading text-headline-sm text-on-surface">{mode.label}</span>
               <span className="font-sans text-label-sm text-on-surface-variant">
                 {mode.description}
               </span>

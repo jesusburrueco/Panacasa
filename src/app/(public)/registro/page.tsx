@@ -13,7 +13,7 @@ export default function RegistroPage() {
         <section className="flex flex-col justify-center p-8 md:p-16">
           <div className="mx-auto w-full max-w-md space-y-8">
             <div className="space-y-2 text-center md:text-left">
-              <h1 className="font-serif text-headline-md text-primary">
+              <h1 className="font-heading text-headline-md text-on-surface">
                 Crea tu cuenta
               </h1>
               <p className="font-sans text-body-md text-on-surface-variant">
@@ -34,7 +34,7 @@ export default function RegistroPage() {
             <div className="grid grid-cols-2 gap-4">
               <button
                 type="button"
-                className="flex items-center justify-center gap-3 rounded-DEFAULT border-2 border-outline-variant py-3.5 font-sans text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low active:scale-[0.98]"
+                className="flex items-center justify-center gap-3 rounded border-2 border-outline-variant py-3.5 font-sans text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low active:scale-[0.98]"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -58,7 +58,7 @@ export default function RegistroPage() {
               </button>
               <button
                 type="button"
-                className="flex items-center justify-center gap-3 rounded-DEFAULT border-2 border-outline-variant py-3.5 font-sans text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low active:scale-[0.98]"
+                className="flex items-center justify-center gap-3 rounded border-2 border-outline-variant py-3.5 font-sans text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-low active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
                   apps
@@ -85,7 +85,7 @@ export default function RegistroPage() {
         <section className="relative hidden overflow-hidden border-l border-outline-variant md:block">
           <Image
             src={promoImage}
-            alt="Pan de masa madre artesanal recien horneado"
+            alt="Desayuno con pan recién horneado"
             fill
             sizes="50vw"
             className="object-cover"
@@ -93,7 +93,7 @@ export default function RegistroPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-inverse-surface/20 to-transparent" />
           <div className="relative z-10 flex h-full flex-col justify-end gap-6 p-12">
             <div className="space-y-3">
-              <h2 className="font-serif text-headline-md text-white">
+              <h2 className="font-heading text-headline-md text-white">
                 Bienvenido de nuevo
               </h2>
               <p className="font-sans text-body-md text-white/80">

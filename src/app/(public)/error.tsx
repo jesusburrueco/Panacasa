@@ -10,7 +10,7 @@ export default function PublicError({
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-margin-mobile py-24 text-center md:px-margin-desktop">
       <span className="material-symbols-outlined text-4xl text-error">error</span>
-      <h1 className="font-serif text-headline-md text-primary">Algo salió mal</h1>
+      <h1 className="font-heading text-headline-md text-on-surface">Algo salió mal</h1>
       <p className="max-w-md font-sans text-body-md text-on-surface-variant">
         No pudimos completar la acción. Si el proyecto Supabase todavía no
         está conectado, revisa las credenciales en tu archivo{" "}

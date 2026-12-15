@@ -9,7 +9,6 @@ import { RepartidoresTab } from "./RepartidoresTab";
 import { RutasTab } from "./RutasTab";
 import type { RouteWithJoins } from "./types";
 
-type DeliveryZone = Tables<"delivery_zones">;
 type DeliveryWorker = Tables<"delivery_workers">;
 
 type Tab = "albaranes" | "repartidores" | "rutas";
@@ -22,14 +21,12 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 
 export function LogisticaManager({
   date,
-  zones,
   workers,
   routes,
   albaran,
   weekly,
 }: {
   date: string;
-  zones: DeliveryZone[];
   workers: DeliveryWorker[];
   routes: RouteWithJoins[];
   albaran: AlbaranSummary;
@@ -41,7 +38,7 @@ export function LogisticaManager({
     <main className="flex-1 px-margin-mobile py-8 md:px-margin-desktop">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-serif text-display-lg-mobile text-primary md:text-display-lg">
+          <h1 className="font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
             Logística y beneficios
           </h1>
           <p className="mt-1 font-sans text-body-md text-on-surface-variant">
@@ -71,7 +68,7 @@ export function LogisticaManager({
 
       {tab === "albaranes" && <AlbaranTab date={date} albaran={albaran} weekly={weekly} routes={routes} />}
       {tab === "repartidores" && <RepartidoresTab workers={workers} />}
-      {tab === "rutas" && <RutasTab date={date} routes={routes} zones={zones} workers={workers} />}
+      {tab === "rutas" && <RutasTab date={date} routes={routes} workers={workers} />}
     </main>
   );
 }

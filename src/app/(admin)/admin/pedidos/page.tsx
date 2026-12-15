@@ -56,12 +56,12 @@ export default async function AdminPedidosPage({
   return (
     <main className="flex-1 px-margin-mobile py-12 md:px-margin-desktop">
       <div className="mb-10">
-        <h1 className="mb-2 font-serif text-display-lg-mobile text-primary md:text-display-lg">
-          Pedidos extra
+        <h1 className="mb-2 font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
+          Pedidos
         </h1>
         <p className="max-w-2xl font-sans text-body-lg text-on-surface-variant">
-          Productos sueltos que los clientes añaden desde el carrito. Viajan con su entrega y se
-          incluyen automáticamente en el albarán del día.
+          Pedidos de los clientes desde la cesta (hasta las 20:00 del día anterior). Se incluyen
+          automáticamente en el albarán de su fecha de entrega.
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export default async function AdminPedidosPage({
 
       {error ? (
         <p className="rounded-lg bg-error-container px-6 py-4 font-sans text-body-md text-on-error-container">
-          No se pudieron cargar los pedidos extra.
+          No se pudieron cargar los pedidos.
         </p>
       ) : groups.size === 0 ? (
         <div className="rounded-lg bg-surface-container-low p-12 text-center shadow-soft">
@@ -92,7 +92,7 @@ export default async function AdminPedidosPage({
             shopping_basket
           </span>
           <p className="font-sans text-body-lg text-on-surface-variant">
-            No hay pedidos extra en esta vista.
+            No hay pedidos en esta vista.
           </p>
         </div>
       ) : (
@@ -105,7 +105,7 @@ export default async function AdminPedidosPage({
             return (
               <section key={date}>
                 <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h2 className="font-serif text-headline-sm text-primary">
+                  <h2 className="font-heading text-headline-sm text-on-surface">
                     {weekdayLabel(date)} {formatDateEs(date)}
                     {date === today && (
                       <span className="ml-3 rounded-full bg-primary-fixed px-3 py-0.5 align-middle font-sans text-label-sm text-primary">
@@ -141,12 +141,12 @@ export default async function AdminPedidosPage({
                             {order.profiles ? (
                               <Link
                                 href={`/admin/suscriptores/${order.profiles.id}`}
-                                className="font-serif text-body-lg text-primary hover:underline"
+                                className="font-heading text-body-lg text-on-surface hover:underline"
                               >
                                 {order.profiles.full_name ?? "Cliente"}
                               </Link>
                             ) : (
-                              <p className="font-serif text-body-lg text-primary">Cliente</p>
+                              <p className="font-heading text-body-lg text-on-surface">Cliente</p>
                             )}
                             <p className="truncate font-sans text-label-sm text-on-surface-variant">
                               {[order.profiles?.address, order.profiles?.delivery_zones?.name]
@@ -181,7 +181,7 @@ export default async function AdminPedidosPage({
                         </ul>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <span className="font-serif text-headline-sm text-on-surface">
+                          <span className="font-heading text-headline-sm text-on-surface">
                             {formatPrice(order.total_cents)}
                           </span>
                           {order.status === "pending" && (

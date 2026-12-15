@@ -3,25 +3,28 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import {
-  modalityDays,
-  planSupportsModality,
-  type PlanModality,
-} from "@/lib/plan-pricing";
+import { planDays } from "@/lib/plan-pricing";
 
 export interface SubscriptionActionState {
   error: string | null;
 }
 
-function readModality(formData: FormData): PlanModality {
-  return formData.get("modality") === "full_week" ? "full_week" : "weekdays";
+async function getActivePlan(supabase: Awaited<ReturnType<typeof createClient>>, planId: string) {
+  if (!planId) return null;
+  const { data } = await supabase
+    .from("subscription_plans")
+    .select("*")
+    .eq("id", planId)
+    .eq("is_active", true)
+    .maybeSingle();
+  return data;
 }
 
-interface SelectedItem {
-  productId: string;
-  quantity: number;
-}
-
+/**
+ * Alta de la suscripcion (cuota mensual). No incluye productos: el cliente
+ * los pide despues desde el catalogo. Los dias de reparto del perfil se fijan
+ * a los del plan (L-V o L-D) y son los que admiten pedidos.
+ */
 export async function createSubscriptionAction(
   _prevState: SubscriptionActionState,
   formData: FormData
@@ -35,63 +38,37 @@ export async function createSubscriptionAction(
     redirect("/login?redirect=/plan");
   }
 
-  const planId = String(formData.get("planId") ?? "");
-  const modality = readModality(formData);
-  const itemsRaw = String(formData.get("items") ?? "[]");
-
-  if (!planId) {
+  const plan = await getActivePlan(supabase, String(formData.get("planId") ?? ""));
+  if (!plan) {
     return { error: "Selecciona un plan para continuar." };
   }
 
-  let items: SelectedItem[];
-  try {
-    items = JSON.parse(itemsRaw);
-  } catch {
-    return { error: "Hubo un problema con los panes seleccionados." };
-  }
-
-  items = items.filter(
-    (item) => typeof item.productId === "string" && item.quantity > 0
-  );
-
-  if (items.length === 0) {
-    return { error: "Elige al menos un pan para tu suscripción." };
-  }
-
-  const { data: subscription, error: subscriptionError } = await supabase
+  const { data: existing } = await supabase
     .from("subscriptions")
-    .insert({ user_id: user.id, plan_id: planId, status: "active" })
     .select("id")
-    .single();
+    .eq("user_id", user.id)
+    .in("status", ["active", "paused", "past_due"])
+    .limit(1)
+    .maybeSingle();
 
-  if (subscriptionError || !subscription) {
+  if (existing) {
+    return { error: "Ya tienes una suscripción en curso. Puedes cambiar de plan desde Mi plan." };
+  }
+
+  const { error: subscriptionError } = await supabase
+    .from("subscriptions")
+    .insert({ user_id: user.id, plan_id: plan.id, status: "active" });
+
+  if (subscriptionError) {
+    console.error("[createSubscriptionAction] Supabase error:", subscriptionError);
     return { error: "No se pudo crear la suscripción. Inténtalo de nuevo." };
   }
 
-  const { error: itemsError } = await supabase.from("subscription_items").insert(
-    items.map((item) => ({
-      subscription_id: subscription.id,
-      product_id: item.productId,
-      quantity: item.quantity,
-    }))
-  );
-
-  if (itemsError) {
-    // Revertir la suscripcion si no se pudieron guardar los panes elegidos.
-    await supabase.from("subscriptions").delete().eq("id", subscription.id);
-    return { error: "No se pudieron guardar los panes elegidos. Inténtalo de nuevo." };
-  }
-
-  // Los albaranes solo miran profiles.delivery_days y la modalidad (L-V o
-  // L-L) se deduce de ellos: se fijan a los dias de la modalidad elegida.
-  await supabase
-    .from("profiles")
-    .update({ delivery_days: modalityDays(modality) })
-    .eq("id", user.id);
+  await supabase.from("profiles").update({ delivery_days: planDays(plan) }).eq("id", user.id);
 
   revalidatePath("/perfil");
   revalidatePath("/plan");
-  redirect("/plan");
+  redirect("/plan?bienvenida=1");
 }
 
 async function updateOwnSubscriptionStatus(subscriptionId: string, status: string) {
@@ -126,11 +103,7 @@ export async function cancelSubscriptionAction(subscriptionId: string) {
   await updateOwnSubscriptionStatus(subscriptionId, "cancelled");
 }
 
-/**
- * Upgrade/downgrade: cambia el plan (y la modalidad) de la suscripcion del
- * usuario. Si el nuevo plan admite menos panes por entrega, se recortan las
- * cantidades elegidas empezando por los ultimos panes.
- */
+/** Cambia la suscripcion del usuario a otro plan (Hogar <-> Hogar Plus). */
 export async function changePlanAction(
   subscriptionId: string,
   _prevState: SubscriptionActionState,
@@ -145,59 +118,25 @@ export async function changePlanAction(
     redirect("/login?redirect=/plan");
   }
 
-  const planId = String(formData.get("planId") ?? "");
-  const modality = readModality(formData);
-
-  const [{ data: subscription }, { data: plan }] = await Promise.all([
-    supabase
-      .from("subscriptions")
-      .select("id, plan_id, subscription_items(id, quantity)")
-      .eq("id", subscriptionId)
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("subscription_plans")
-      .select("*")
-      .eq("id", planId)
-      .eq("is_active", true)
-      .maybeSingle(),
-  ]);
-
-  if (!subscription) {
-    return { error: "No encontramos tu suscripción." };
-  }
+  const plan = await getActivePlan(supabase, String(formData.get("planId") ?? ""));
   if (!plan) {
     return { error: "Selecciona un plan disponible." };
   }
-  if (!planSupportsModality(plan, modality)) {
-    return { error: "Ese plan no está disponible en la modalidad elegida." };
-  }
 
-  const { error: planError } = await supabase
+  const { data: updated, error: planError } = await supabase
     .from("subscriptions")
     .update({ plan_id: plan.id })
-    .eq("id", subscription.id)
-    .eq("user_id", user.id);
+    .eq("id", subscriptionId)
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
 
-  if (planError) {
+  if (planError || !updated) {
     console.error("[changePlanAction] Supabase error:", planError);
     return { error: "No se pudo cambiar de plan. Inténtalo de nuevo." };
   }
 
-  let remaining = plan.max_breads;
-  for (const item of subscription.subscription_items) {
-    const quantity = Math.min(item.quantity, remaining);
-    remaining -= quantity;
-    if (quantity === item.quantity) continue;
-    await (quantity > 0
-      ? supabase.from("subscription_items").update({ quantity }).eq("id", item.id)
-      : supabase.from("subscription_items").delete().eq("id", item.id));
-  }
-
-  await supabase
-    .from("profiles")
-    .update({ delivery_days: modalityDays(modality) })
-    .eq("id", user.id);
+  await supabase.from("profiles").update({ delivery_days: planDays(plan) }).eq("id", user.id);
 
   revalidatePath("/perfil");
   revalidatePath("/plan");

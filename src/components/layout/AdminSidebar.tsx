@@ -9,11 +9,11 @@ import { signOutAction } from "@/lib/supabase/actions";
 const navLinks = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/suscriptores", label: "Suscriptores", icon: "group" },
-  { href: "/admin/catalogo", label: "Catalogo", icon: "bakery_dining" },
+  { href: "/admin/catalogo", label: "Catálogo", icon: "storefront" },
   { href: "/admin/planes", label: "Planes", icon: "event_repeat" },
-  { href: "/admin/zonas", label: "Zonas y puntos", icon: "distance" },
-  { href: "/admin/pedidos", label: "Pedidos extra", icon: "shopping_basket" },
-  { href: "/admin/logistica", label: "Logistica", icon: "local_shipping" },
+  { href: "/admin/direcciones", label: "Direcciones", icon: "map" },
+  { href: "/admin/pedidos", label: "Pedidos", icon: "shopping_basket" },
+  { href: "/admin/logistica", label: "Logística", icon: "local_shipping" },
 ];
 
 export function AdminSidebar() {
@@ -22,13 +22,15 @@ export function AdminSidebar() {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-low px-margin-mobile py-4 md:hidden">
-        <span className="font-serif text-headline-sm text-primary">PanACasa</span>
+      <div className="flex items-center justify-between bg-inverse-surface px-margin-mobile py-3 text-inverse-on-surface md:hidden">
+        <span className="font-heading text-headline-sm font-extrabold tracking-tight">
+          Pan<span className="text-inverse-primary">Acasa</span>
+        </span>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir menu de administracion"
-          className="rounded-full p-2 text-primary hover:bg-surface-variant"
+          className="rounded-full p-2 text-inverse-on-surface hover:bg-inverse-on-surface/10"
         >
           <span className="material-symbols-outlined">menu</span>
         </button>
@@ -44,18 +46,20 @@ export function AdminSidebar() {
 
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-outline-variant bg-surface-container-low pt-8 transition-transform duration-300 md:translate-x-0",
+          "fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-inverse-surface pt-6 text-inverse-on-surface transition-transform duration-300 md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <div className="mb-8 px-6">
-          <span className="font-serif text-headline-md text-primary">PanACasa</span>
-          <p className="font-sans text-label-md text-on-surface-variant opacity-70">
-            Panel de administracion
+          <span className="font-heading text-headline-md font-extrabold tracking-tight">
+            Pan<span className="text-inverse-primary">Acasa</span>
+          </span>
+          <p className="mt-1 w-fit rounded-full bg-inverse-on-surface/10 px-2.5 py-0.5 font-sans text-label-sm text-inverse-on-surface/70">
+            Panel de administración
           </p>
         </div>
 
-        <nav className="flex-1 space-y-2 px-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
           {navLinks.map((link) => {
             const active =
               link.href === "/admin"
@@ -68,23 +72,23 @@ export function AdminSidebar() {
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-4 py-3 font-sans text-label-md transition-all",
+                  "flex items-center gap-3 rounded px-3 py-2.5 font-sans text-label-md transition-colors",
                   active
-                    ? "bg-tertiary-container text-on-tertiary-container"
-                    : "text-on-surface-variant hover:scale-[1.02] hover:bg-surface-variant"
+                    ? "bg-primary text-on-primary"
+                    : "text-inverse-on-surface/70 hover:bg-inverse-on-surface/10 hover:text-inverse-on-surface"
                 )}
               >
-                <span className="material-symbols-outlined">{link.icon}</span>
+                <span className={cn("material-symbols-outlined text-[22px]", active && "icon-fill")}>{link.icon}</span>
                 {link.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="space-y-2 border-t border-outline-variant p-4">
+        <div className="space-y-1 border-t border-inverse-on-surface/10 p-3">
           <Link
             href="#"
-            className="flex items-center gap-3 rounded-lg px-4 py-2 font-sans text-label-md text-on-surface-variant transition-all hover:bg-surface-variant"
+            className="flex items-center gap-3 rounded px-3 py-2 font-sans text-label-md text-inverse-on-surface/70 transition-colors hover:bg-inverse-on-surface/10 hover:text-inverse-on-surface"
           >
             <span className="material-symbols-outlined">help</span>
             Soporte
@@ -92,10 +96,10 @@ export function AdminSidebar() {
           <form action={signOutAction}>
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-lg px-4 py-2 font-sans text-label-md text-on-surface-variant transition-all hover:bg-surface-variant"
+              className="flex w-full items-center gap-3 rounded px-3 py-2 font-sans text-label-md text-inverse-on-surface/70 transition-colors hover:bg-inverse-on-surface/10 hover:text-inverse-on-surface"
             >
               <span className="material-symbols-outlined">logout</span>
-              Cerrar sesion
+              Cerrar sesión
             </button>
           </form>
         </div>

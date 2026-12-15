@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { formatDateEs, type AlbaranSummary } from "./types";
 
 const THIN = { style: "thin" as const, color: { argb: "FF000000" } };
-const COLUMN_HEADERS = ["Dirección", "Cliente", "Cantidad", "Tipo de pan", "Total dirección", "Teléfono"];
+const COLUMN_HEADERS = ["Dirección", "Cliente", "Cantidad", "Producto", "Total dirección", "Teléfono"];
 
 // Excel nunca dibuja los bordes internos de un rango combinado (solo el
 // perimetro exterior), asi que basta con aplicar el borde completo a cada
@@ -67,7 +67,7 @@ export async function buildAlbaranWorkbook(summary: AlbaranSummary): Promise<Exc
 
   row++; // fila en blanco
 
-  sheet.getCell(row, 1).value = "BARRAS TOTALES A HORNEAR";
+  sheet.getCell(row, 1).value = "PRODUCTOS TOTALES A PREPARAR";
   sheet.getCell(row, 1).font = { bold: true };
   sheet.getCell(row, 2).value = summary.totalBarras;
   sheet.getCell(row, 2).font = { bold: true, size: 13 };
@@ -80,7 +80,7 @@ export async function buildAlbaranWorkbook(summary: AlbaranSummary): Promise<Exc
 
   row++; // fila en blanco
 
-  sheet.getCell(row, 1).value = "DESGLOSE TOTAL DE BARRAS";
+  sheet.getCell(row, 1).value = "DESGLOSE TOTAL DE PRODUCTOS";
   sheet.getCell(row, 1).font = { bold: true };
   applyGridBorder(sheet, row);
   row++;
@@ -104,7 +104,7 @@ export async function buildAlbaranWorkbook(summary: AlbaranSummary): Promise<Exc
 
   applyGridBorder(sheet, row);
   const sectionCell = sheet.getCell(row, 1);
-  sectionCell.value = "DESGLOSE DE REPARTO POR ZONA Y DIRECCIÓN";
+  sectionCell.value = "DESGLOSE DE REPARTO POR DIRECCIÓN";
   sectionCell.font = { bold: true, size: 13 };
   sheet.mergeCells(row, 1, row, 6);
   row++;
@@ -122,7 +122,7 @@ export async function buildAlbaranWorkbook(summary: AlbaranSummary): Promise<Exc
   for (const zone of summary.zones) {
     applyGridBorder(sheet, row);
     const zoneHeaderCell = sheet.getCell(row, 1);
-    zoneHeaderCell.value = `Zona ${zone.zoneName} — TOTAL: ${zone.totalBarras} BARRAS (${zone.totalClientes} clientes)`;
+    zoneHeaderCell.value = `${zone.zoneName.toUpperCase()} — TOTAL: ${zone.totalBarras} PRODUCTOS (${zone.totalClientes} clientes)`;
     zoneHeaderCell.font = { bold: true, size: 12 };
     sheet.mergeCells(row, 1, row, 6);
     row++;
@@ -154,7 +154,7 @@ export async function buildAlbaranWorkbook(summary: AlbaranSummary): Promise<Exc
           }
           sheet.getCell(row, 3).value = item.quantity;
           sheet.getCell(row, 4).value =
-            "isExtra" in item && item.isExtra ? `${item.productName} (EXTRA)` : item.productName;
+            item.productName;
           applyGridBorder(sheet, row);
           row++;
         });

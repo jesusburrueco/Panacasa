@@ -1,10 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { PlanPriceTag } from "@/components/plan/PlanPriceTag";
+import { PRODUCTS_PAID_SEPARATELY, planFeatures } from "@/components/plan/PlanCard";
 import { cn } from "@/lib/utils";
-import { DAYS_OF_WEEK, formatDeliveryDays, sortDays } from "@/lib/constants";
-import { getPlanPrice, modalityFromDays, modalityLabel } from "@/lib/plan-pricing";
+import { DAYS_OF_WEEK } from "@/lib/constants";
+import { planDays, planDaysLabel, planMonthlyCents } from "@/lib/plan-pricing";
+import { ORDER_CUTOFF_LABEL, formatDateEs, nextOrderDeliveryDate } from "@/lib/logistics/types";
 import type { Tables } from "@/lib/supabase/types";
 import {
   pauseSubscriptionAction,
@@ -21,11 +22,6 @@ export interface MyPlanSubscription {
   id: string;
   status: string;
   subscription_plans: Plan | null;
-  subscription_items: {
-    id: string;
-    quantity: number;
-    products: Pick<Tables<"products">, "id" | "name" | "slug" | "image_url"> | null;
-  }[];
 }
 
 const statusLabel: Record<string, { label: string; className: string }> = {
@@ -36,35 +32,31 @@ const statusLabel: Record<string, { label: string; className: string }> = {
 
 export function MyPlan({
   subscription,
-  deliveryDays,
   plans,
-  extraOrders,
+  orders,
   today,
+  welcome = false,
 }: {
   subscription: MyPlanSubscription;
-  deliveryDays: string[];
   plans: Plan[];
-  extraOrders: PendingExtraOrder[];
+  orders: PendingExtraOrder[];
   today: string;
+  welcome?: boolean;
 }) {
   const plan = subscription.subscription_plans;
-  const modality = modalityFromDays(deliveryDays);
-  const days = sortDays(deliveryDays);
+  const days = planDays(plan);
   const status = statusLabel[subscription.status];
-  const breadsPerDelivery = subscription.subscription_items.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
+  const nextDate = subscription.status === "active" ? nextOrderDeliveryDate(days) : null;
 
   return (
     <main className="mx-auto w-full max-w-5xl px-margin-mobile py-section-gap md:px-margin-desktop">
       <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="mb-2 font-serif text-display-lg-mobile text-primary md:text-display-lg">
+          <h1 className="mb-2 font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
             Mi plan
           </h1>
           <p className="font-sans text-body-lg text-on-surface-variant">
-            Revisa tu suscripción, cambia de plan o pausa tus entregas cuando lo necesites.
+            Revisa tu suscripción, haz tus pedidos o pausa el servicio cuando lo necesites.
           </p>
         </div>
         <Link
@@ -75,6 +67,19 @@ export function MyPlan({
           Volver a mi perfil
         </Link>
       </div>
+
+      {welcome && (
+        <div
+          role="status"
+          className="mb-gutter flex items-start gap-3 rounded-lg border border-green-600/30 bg-green-600/10 p-5"
+        >
+          <span className="material-symbols-outlined text-green-700">celebration</span>
+          <p className="font-sans text-body-md text-green-800">
+            ¡Bienvenido a PanAcasa! Tu suscripción ya está activa. Elige tus productos en el
+            catálogo antes de las {ORDER_CUTOFF_LABEL} y te los llevamos a casa al día siguiente.
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-12">
         {/* Resumen del plan */}
@@ -97,91 +102,67 @@ export function MyPlan({
               </span>
             </div>
 
-            <h2 className="mb-4 font-serif text-headline-md">{plan?.name ?? "Plan"}</h2>
-            {plan && <PlanPriceTag price={getPlanPrice(plan, modality)} size="lg" className="mb-6" />}
+            <h2 className="mb-4 font-heading text-headline-md">{plan?.name ?? "Plan"}</h2>
+            <PlanPriceTag monthlyCents={planMonthlyCents(plan)} size="lg" className="mb-6" />
 
-            <dl className="space-y-4 border-t border-on-tertiary-fixed/15 pt-6 font-sans">
-              <div className="flex items-center justify-between gap-4">
-                <dt className="flex items-center gap-2 text-label-md">
-                  <span className="material-symbols-outlined text-[20px]">calendar_month</span>
-                  Modalidad
-                </dt>
-                <dd className="text-body-md font-semibold">{modalityLabel(modality)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="flex items-center gap-2 text-label-md">
-                  <span className="material-symbols-outlined text-[20px]">bakery_dining</span>
-                  Barras por día
-                </dt>
-                <dd className="text-body-md font-semibold">{plan?.breads_per_day ?? "—"}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <div className="flex flex-col gap-gutter lg:col-span-7">
-          {/* Panes de la suscripcion */}
-          <section>
-            <div className="mb-4 flex items-baseline justify-between">
-              <h2 className="font-serif text-headline-sm text-primary">Tus panes</h2>
-              <span className="font-sans text-label-md text-on-surface-variant">
-                {breadsPerDelivery} {breadsPerDelivery === 1 ? "barra" : "barras"} por entrega
-              </span>
-            </div>
-            {subscription.subscription_items.length === 0 ? (
-              <Card className="text-center">
-                <p className="font-sans text-body-md text-on-surface-variant">
-                  Tu suscripción no tiene panes seleccionados.
-                </p>
-              </Card>
-            ) : (
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {subscription.subscription_items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center gap-4 rounded-lg bg-surface-container-low p-3 shadow-soft"
-                  >
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-DEFAULT bg-surface-container-highest">
-                      {item.products?.image_url ? (
-                        <Image
-                          src={item.products.image_url}
-                          alt={item.products.name}
-                          fill
-                          sizes="64px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <span className="material-symbols-outlined absolute inset-0 m-auto h-fit w-fit text-outline">
-                          bakery_dining
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      {item.products ? (
-                        <Link
-                          href={`/catalogo/${item.products.slug}`}
-                          className="block truncate font-sans text-label-md text-on-surface hover:text-primary"
-                        >
-                          {item.products.name}
-                        </Link>
-                      ) : (
-                        <p className="font-sans text-label-md text-on-surface">Pan no disponible</p>
-                      )}
-                      <p className="font-sans text-label-sm text-on-surface-variant">
-                        × {item.quantity}
-                      </p>
-                    </div>
+            {plan && (
+              <ul className="space-y-2 border-t border-on-tertiary-fixed/15 pt-6 font-sans text-body-md">
+                {planFeatures(plan).map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <span className="material-symbols-outlined mt-0.5 text-[20px]">check</span>
+                    {feature}
                   </li>
                 ))}
               </ul>
             )}
+            <p className="mt-4 font-sans text-label-sm opacity-80">{PRODUCTS_PAID_SEPARATELY}</p>
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-gutter lg:col-span-7">
+          {/* Hacer pedido */}
+          <section>
+            <Card className="space-y-4">
+              <div className="flex items-start gap-4">
+                <span className="material-symbols-outlined flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary">
+                  schedule
+                </span>
+                <div>
+                  <h2 className="font-heading text-headline-sm text-on-surface">Haz tu pedido</h2>
+                  <p className="font-sans text-body-md text-on-surface-variant">
+                    Pide hasta las <strong className="text-on-surface">{ORDER_CUTOFF_LABEL}</strong>{" "}
+                    del día anterior y lo recibes en casa.
+                    {nextDate && (
+                      <>
+                        {" "}
+                        Próxima entrega disponible:{" "}
+                        <strong className="text-on-surface">{formatDateEs(nextDate)}</strong>.
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+              {subscription.status === "active" ? (
+                <Link
+                  href="/catalogo"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 font-sans text-label-md text-on-primary shadow-soft transition-all hover:brightness-110 active:scale-95"
+                >
+                  <span className="material-symbols-outlined">storefront</span>
+                  Ir al catálogo
+                </Link>
+              ) : (
+                <p className="rounded bg-surface-container-high px-4 py-3 font-sans text-label-md text-on-surface-variant">
+                  Reanuda tu suscripción para volver a hacer pedidos.
+                </p>
+              )}
+            </Card>
           </section>
 
-          <PendingExtraOrders orders={extraOrders} today={today} />
+          <PendingExtraOrders orders={orders} today={today} />
 
           {/* Dias de entrega */}
           <section>
-            <h2 className="mb-4 font-serif text-headline-sm text-primary">Días de entrega</h2>
+            <h2 className="mb-4 font-heading text-headline-sm text-on-surface">Días de reparto</h2>
             <Card className="space-y-4">
               <div className="flex flex-wrap gap-2">
                 {DAYS_OF_WEEK.map((day) => (
@@ -200,10 +181,8 @@ export function MyPlan({
                 ))}
               </div>
               <p className="font-sans text-body-md text-on-surface-variant">
-                {formatDeliveryDays(days)}.{" "}
-                <Link href="/perfil" className="text-primary hover:underline">
-                  Cambiar mis días
-                </Link>
+                Tu plan incluye reparto de {planDaysLabel(plan).toLowerCase()}. Para recibir
+                pedidos otros días, cambia de plan.
               </p>
             </Card>
           </section>
@@ -215,7 +194,6 @@ export function MyPlan({
         <ChangePlanPanel
           subscriptionId={subscription.id}
           currentPlanId={plan?.id ?? null}
-          currentModality={modality}
           plans={plans}
         />
 

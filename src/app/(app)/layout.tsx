@@ -1,6 +1,8 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CartRoot } from "@/components/cart/CartRoot";
+import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { FloatingCartBar } from "@/components/cart/FloatingCartBar";
 
 export default function AppLayout({
   children,
@@ -9,11 +11,13 @@ export default function AppLayout({
 }>) {
   return (
     <CartRoot>
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col pb-32 md:pb-0">
         <SiteHeader />
-        <div className="flex flex-1 flex-col pb-20 md:pb-0">{children}</div>
-        <MobileNav />
+        <div className="flex flex-1 flex-col">{children}</div>
+        <Footer />
       </div>
+      <FloatingCartBar />
+      <MobileNav />
     </CartRoot>
   );
 }

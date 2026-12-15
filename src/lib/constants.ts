@@ -27,9 +27,6 @@ export function contactWhatsapp(message?: string): string {
     : `https://wa.me/${CONTACT.whatsapp}`;
 }
 
-/** Limite de barras diarias de los planes estandar; por encima, plan a medida. */
-export const MAX_BREADS_PER_DAY = 3;
-
 export const DAYS_OF_WEEK = [
   { value: "lunes", label: "Lunes", short: "L" },
   { value: "martes", label: "Martes", short: "M" },
@@ -54,7 +51,7 @@ export function sortDays(days: readonly string[]): DayOfWeek[] {
 export function formatDeliveryDays(days: readonly string[]): string {
   const sorted = sortDays(days);
   if (sorted.length === 0) return "Sin días asignados";
-  if (sorted.length === ALL_DAYS.length) return "Todos los días";
+  if (sorted.length === ALL_DAYS.length) return "Lunes a domingo";
   if (sorted.length === WEEKDAYS.length && WEEKDAYS.every((d) => sorted.includes(d))) {
     return "Lunes a viernes";
   }
@@ -64,8 +61,8 @@ export function formatDeliveryDays(days: readonly string[]): string {
 }
 
 /**
- * Los dias de entrega solo admiten dos opciones: lunes a viernes o todos los
- * dias. Coinciden con las modalidades de precio de los planes (L-V / L-L).
+ * Los dias de reparto solo admiten dos opciones: lunes a viernes (PanAcasa
+ * Hogar) o lunes a domingo (PanAcasa Hogar Plus).
  */
 export type DeliveryMode = "weekdays" | "full_week";
 
@@ -77,14 +74,14 @@ export const DELIVERY_MODES: {
 }[] = [
   {
     value: "weekdays",
-    label: "Lunes a Viernes",
-    description: "5 entregas a la semana, en días laborables.",
+    label: "Lunes a viernes",
+    description: "Reparto en días laborables.",
     days: WEEKDAYS,
   },
   {
     value: "full_week",
-    label: "Todos los días",
-    description: "7 entregas a la semana, fines de semana incluidos.",
+    label: "Lunes a domingo",
+    description: "Reparto todos los días, fin de semana incluido.",
     days: ALL_DAYS,
   },
 ];

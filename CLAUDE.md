@@ -81,44 +81,35 @@ panacasa/
 └── package.json
 ```
 
-## Design System (Artisanal Hearth)
+## Design System (PanAcasa Fresh: delivery moderno)
 
-Referencia completa en `stitch-designs/artisanal_hearth/DESIGN.md`.
+Sustituye a "Artisanal Hearth" (las capturas de `stitch-designs/` son ya solo referencia de estructura, no de estetica). Fuente de verdad: `tailwind.config.ts`.
 
-### Colores clave para Tailwind config
+### Colores (mismos nombres de token)
 
 ```
-primary: '#6c2f00'           // Marron tostado - CTAs, elementos estructurales
-primary-container: '#8b4513' // Contenedores primarios
-on-primary: '#ffffff'
-background: '#fefccf'        // Fondo crema
-surface: '#fefccf'
-surface-container: '#f2f0c4' // Cards y contenedores
-surface-container-high: '#eceabe'
-on-surface: '#1d1d03'        // Texto principal
-outline: '#877369'           // Bordes
-outline-variant: '#dac2b6'   // Bordes sutiles
-tertiary: '#523e00'          // Mostaza/dorado para acentos
-tertiary-container: '#6f5400'
-error: '#ba1a1a'
+primary: '#00a67e'           // Verde de marca: CTAs, cesta, estados activos
+primary-container: '#00805f' // Hover de CTAs
+primary-fixed: '#ddf6ee'     // Fondos suaves de iconos/badges
+background / surface: '#ffffff'
+surface-container-low: '#f7f7f8', surface-container: '#f1f2f4' // Chips, inputs, secciones
+on-surface: '#111317'        // Texto y titulares (los titulos NO van en verde)
+inverse-surface: '#111317'   // Franja superior, footer, sidebar admin, botones secundarios
+outline-variant: '#e2e4e8'   // Bordes
+tertiary: '#e8590c'          // Naranja: promos, hora limite, urgencia
+error: '#d92d20'
 ```
 
 ### Tipografia
 
-- Titulos: EB Garamond (500-600 weight, negative letter-spacing en display)
-- Cuerpo: Be Vietnam Pro (400-600 weight)
-- Display desktop: 48px/56px; mobile: 36px/42px
-- Headlines: 32px/40px y 24px/32px
-- Body: 18px/28px y 16px/24px
-- Labels: 14px/20px (600 weight) y 12px/16px
+- Titulos: Plus Jakarta Sans 700-800 (`font-heading`; `font-serif` es alias por compatibilidad)
+- Cuerpo: Inter 400-700 (`font-sans`)
 
-### Formas y Espaciado
+### Formas y patrones
 
-- Radios: minimo 16px para cards, pill (9999px) para botones
-- Sombras: usar marron `rgba(139, 69, 19, 0.08)`, nunca gris
-- Spacing base: 8px
-- Margenes desktop: 80px, mobile: 20px
-- Separacion entre secciones: 64px
+- Radios: rounded (12px) inputs/listas, rounded-lg (20px) tarjetas, rounded-xl (28px) secciones, pill para botones y chips
+- Sombras neutras (negro a baja opacidad), nunca marrones
+- Patrones de app de delivery: cabecera unica con buscador + cesta con total, cuenta atras de la hora limite (`CutoffCountdown`), carril de categorias fijo, tarjetas de producto con boton "+" rapido, barra inferior de pestañas y barra flotante "Ver cesta" en movil
 
 ## Pantallas del Prototipo
 

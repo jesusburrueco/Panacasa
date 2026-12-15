@@ -341,7 +341,7 @@ export function SubscribersTable({
         >
           <p>
             Esta acción no se puede deshacer. Se eliminarán {deleteCount}{" "}
-            {deleteCount === 1 ? "suscripción" : "suscripciones"}, con sus panes y entregas
+            {deleteCount === 1 ? "suscripción" : "suscripciones"}, con sus pedidos y entregas
             programadas.
           </p>
           {deleteRequest.allowProfileDeletion ? (

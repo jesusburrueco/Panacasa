@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Tables } from "@/lib/supabase/types";
@@ -13,24 +13,21 @@ import {
   type ProductActionState,
 } from "@/lib/supabase/product-actions";
 import { ImageUploadField } from "./ImageUploadField";
+import { DEFAULT_CATEGORY, PRODUCT_CATEGORIES, categoryLabel } from "@/lib/catalog";
 
 type Product = Tables<"products">;
 
 const initialState: ProductActionState = { error: null };
 
 export function ProductCatalogManager({ products }: { products: Product[] }) {
-  const [activeCategory, setActiveCategory] = useState("Todos");
+  const [activeCategory, setActiveCategory] = useState("todos");
   const [modalProduct, setModalProduct] = useState<Product | null | undefined>(undefined);
   const [isToggling, startToggle] = useTransition();
 
-  const categories = useMemo(
-    () =>
-      Array.from(new Set(products.map((p) => p.category).filter((c): c is string => Boolean(c)))),
-    [products]
-  );
+  const countBy = (category: string) => products.filter((p) => p.category === category).length;
 
   const filteredProducts =
-    activeCategory === "Todos"
+    activeCategory === "todos"
       ? products
       : products.filter((product) => product.category === activeCategory);
 
@@ -38,19 +35,23 @@ export function ProductCatalogManager({ products }: { products: Product[] }) {
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-3 overflow-x-auto pb-2">
-          {["Todos", ...categories].map((category) => (
+          {[
+            { value: "todos", label: "Todos", count: products.length },
+            ...PRODUCT_CATEGORIES.map((c) => ({ value: c.value, label: c.label, count: countBy(c.value) })),
+          ].map((category) => (
             <button
-              key={category}
+              key={category.value}
               type="button"
-              onClick={() => setActiveCategory(category)}
+              onClick={() => setActiveCategory(category.value)}
               className={cn(
-                "whitespace-nowrap rounded-full px-6 py-2 font-sans text-label-md capitalize transition-colors",
-                activeCategory === category
+                "whitespace-nowrap rounded-full px-6 py-2 font-sans text-label-md transition-colors",
+                activeCategory === category.value
                   ? "bg-primary text-on-primary"
                   : "bg-surface-container-highest text-on-surface-variant hover:bg-surface-variant"
               )}
             >
-              {category}
+              {category.label}
+              <span className="ml-2 opacity-70">{category.count}</span>
             </button>
           ))}
         </div>
@@ -94,10 +95,10 @@ export function ProductCatalogManager({ products }: { products: Product[] }) {
                 <div>
                   {product.category && (
                     <span className="rounded-full border border-outline-variant bg-surface-container-highest px-3 py-1 font-sans text-[10px] font-bold uppercase tracking-widest text-tertiary">
-                      {product.category}
+                      {categoryLabel(product.category)}
                     </span>
                   )}
-                  <h4 className="mt-2 font-serif text-headline-sm text-primary">{product.name}</h4>
+                  <h4 className="mt-2 font-heading text-headline-sm text-on-surface">{product.name}</h4>
                 </div>
                 <button
                   type="button"
@@ -114,7 +115,7 @@ export function ProductCatalogManager({ products }: { products: Product[] }) {
                 </p>
               )}
               <div className="flex items-center justify-between border-t border-outline-variant pt-4">
-                <span className="font-serif text-headline-sm text-primary">
+                <span className="font-heading text-headline-sm text-on-surface">
                   {formatPrice(product.price_cents)}
                 </span>
                 <div className="flex items-center gap-3">
@@ -143,7 +144,7 @@ export function ProductCatalogManager({ products }: { products: Product[] }) {
           <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-lg bg-surface-container-low py-24 text-center">
             <span className="material-symbols-outlined text-4xl text-outline">bakery_dining</span>
             <p className="font-sans text-body-md text-on-surface-variant">
-              No hay panes en esta categoría todavía.
+              No hay productos en esta categoría todavía.
             </p>
           </div>
         )}
@@ -198,7 +199,7 @@ function ProductModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-outline-variant p-6">
-          <h3 className="font-serif text-headline-sm text-primary">
+          <h3 className="font-heading text-headline-sm text-on-surface">
             {product ? "Editar Producto" : "Añadir Nuevo Pan"}
           </h3>
           <button
@@ -214,7 +215,7 @@ function ProductModal({
           {state.error && (
             <p
               role="alert"
-              className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+              className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
             >
               {state.error}
             </p>
@@ -254,13 +255,18 @@ function ProductModal({
               </label>
               <label className="block">
                 <span className="font-sans text-label-md text-on-surface-variant">Categoría</span>
-                <input
+                <select
                   name="category"
-                  type="text"
-                  placeholder="Masa Madre, Integral, Dulce..."
-                  defaultValue={product?.category ?? ""}
+                  required
+                  defaultValue={product?.category ?? DEFAULT_CATEGORY}
                   className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface p-3 font-sans text-body-md shadow-inset focus:border-primary focus:ring-2 focus:ring-primary"
-                />
+                >
+                  {PRODUCT_CATEGORIES.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="block">
                 <span className="font-sans text-label-md text-on-surface-variant">Precio (€)</span>

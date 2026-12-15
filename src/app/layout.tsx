@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { EB_Garamond, Be_Vietnam_Pro } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const ebGaramond = EB_Garamond({
-  variable: "--font-eb-garamond",
+const heading = Plus_Jakarta_Sans({
+  variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["600", "700", "800"],
 });
 
-const beVietnamPro = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam-pro",
+const body = Inter({
+  variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "PanACasa",
+  title: "PanAcasa · Tu desayuno a domicilio",
   description:
-    "Suscribete y recibe pan artesanal fresco en tu puerta, entregado en tu zona de reparto.",
+    "Despierta con el desayuno en casa: pan recién horneado, bollería, desayunos y mucho más a domicilio desde 6,90 €/mes.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${ebGaramond.variable} ${beVietnamPro.variable} h-full antialiased`}
+      className={`${heading.variable} ${body.variable} h-full antialiased`}
     >
       <head>
         <link

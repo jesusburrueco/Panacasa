@@ -13,7 +13,6 @@ import {
 } from "@/lib/supabase/delivery-route-actions";
 import type { RouteWithJoins } from "./types";
 
-type DeliveryZone = Tables<"delivery_zones">;
 type DeliveryWorker = Tables<"delivery_workers">;
 
 const initialState: DeliveryRouteActionState = { error: null };
@@ -27,12 +26,10 @@ const STATUS_OPTIONS: { value: string; label: string; className: string }[] = [
 export function RutasTab({
   date,
   routes,
-  zones,
   workers,
 }: {
   date: string;
   routes: RouteWithJoins[];
-  zones: DeliveryZone[];
   workers: DeliveryWorker[];
 }) {
   const router = useRouter();
@@ -71,7 +68,6 @@ export function RutasTab({
             <thead>
               <tr className="border-b border-outline-variant bg-surface-container">
                 <th className="px-6 py-4 font-sans text-label-md text-on-surface-variant">Ruta</th>
-                <th className="px-6 py-4 font-sans text-label-md text-on-surface-variant">Zona</th>
                 <th className="px-6 py-4 font-sans text-label-md text-on-surface-variant">
                   Repartidor
                 </th>
@@ -85,9 +81,6 @@ export function RutasTab({
                 return (
                   <tr key={route.id} className="transition-colors hover:bg-surface-container-low">
                     <td className="px-6 py-5 font-sans text-body-md text-on-surface">{route.name}</td>
-                    <td className="px-6 py-5 font-sans text-body-md text-on-surface-variant">
-                      {route.delivery_zones?.name ?? "—"}
-                    </td>
                     <td className="px-6 py-5 font-sans text-body-md text-on-surface-variant">
                       {route.delivery_workers?.name ?? "Sin asignar"}
                     </td>
@@ -128,7 +121,7 @@ export function RutasTab({
               {routes.length === 0 && (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={4}
                     className="px-6 py-16 text-center font-sans text-body-md text-on-surface-variant"
                   >
                     No hay rutas creadas para esta fecha.
@@ -143,7 +136,6 @@ export function RutasTab({
       {modalRoute !== undefined && (
         <RouteModal
           route={modalRoute}
-          zones={zones}
           workers={workers}
           defaultDate={date}
           onClose={() => setModalRoute(undefined)}
@@ -155,13 +147,11 @@ export function RutasTab({
 
 function RouteModal({
   route,
-  zones,
   workers,
   defaultDate,
   onClose,
 }: {
   route: RouteWithJoins | null;
-  zones: DeliveryZone[];
   workers: DeliveryWorker[];
   defaultDate: string;
   onClose: () => void;
@@ -197,7 +187,7 @@ function RouteModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-outline-variant p-6">
-          <h3 className="font-serif text-headline-sm text-primary">
+          <h3 className="font-heading text-headline-sm text-on-surface">
             {route ? "Editar Ruta" : "Crear Ruta de Reparto"}
           </h3>
           <button
@@ -213,7 +203,7 @@ function RouteModal({
           {state.error && (
             <p
               role="alert"
-              className="rounded-DEFAULT bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
+              className="rounded bg-error-container px-4 py-3 font-sans text-label-md text-on-error-container"
             >
               {state.error}
             </p>
@@ -238,21 +228,6 @@ function RouteModal({
               defaultValue={route?.delivery_date ?? defaultDate}
               className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface p-3 font-sans text-body-md shadow-inset focus:border-primary focus:ring-2 focus:ring-primary"
             />
-          </label>
-          <label className="block">
-            <span className="font-sans text-label-md text-on-surface-variant">Zona asignada</span>
-            <select
-              name="zoneId"
-              defaultValue={route?.zone_id ?? ""}
-              className="mt-1 block w-full rounded-lg border border-outline-variant bg-surface p-3 font-sans text-body-md shadow-inset focus:border-primary focus:ring-2 focus:ring-primary"
-            >
-              <option value="">Sin zona asignada</option>
-              {zones.map((zone) => (
-                <option key={zone.id} value={zone.id}>
-                  {zone.name}
-                </option>
-              ))}
-            </select>
           </label>
           <label className="block">
             <span className="font-sans text-label-md text-on-surface-variant">Repartidor asignado</span>

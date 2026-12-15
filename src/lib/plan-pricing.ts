@@ -1,14 +1,28 @@
-import { deliveryModeDays, type DayOfWeek, type DeliveryMode } from "@/lib/constants";
+import {
+  ALL_DAYS,
+  WEEKDAYS,
+  deliveryModeFromDays,
+  sortDays,
+  type DayOfWeek,
+  type DeliveryMode,
+} from "@/lib/constants";
 import type { Tables } from "@/lib/supabase/types";
 
 type Plan = Tables<"subscription_plans">;
 
-/** Modalidad de reparto: lunes a viernes o lunes a lunes (7 dias). */
+/**
+ * Modelo delivery: cada plan es una cuota mensual (price_cents) que da acceso
+ * al reparto a domicilio en unos dias concretos (delivery_days_of_week). Los
+ * productos se pagan por separado en cada pedido.
+ *
+ *  - PanAcasa Hogar:      lunes a viernes.
+ *  - PanAcasa Hogar Plus: lunes a domingo.
+ */
 export type PlanModality = DeliveryMode;
 
 export const PLAN_MODALITIES: { value: PlanModality; label: string; short: string }[] = [
-  { value: "weekdays", label: "Lunes a Viernes", short: "L-V" },
-  { value: "full_week", label: "Lunes a Lunes", short: "L-L" },
+  { value: "weekdays", label: "Lunes a viernes", short: "L-V" },
+  { value: "full_week", label: "Lunes a domingo", short: "L-D" },
 ];
 
 export function modalityLabel(modality: PlanModality): string {
@@ -16,62 +30,38 @@ export function modalityLabel(modality: PlanModality): string {
 }
 
 export function modalityDays(modality: PlanModality): DayOfWeek[] {
-  return deliveryModeDays(modality);
+  return [...(modality === "full_week" ? ALL_DAYS : WEEKDAYS)];
 }
 
-/**
- * La modalidad no se guarda en la suscripcion: se deduce de los dias de
- * entrega del cliente (profiles.delivery_days). Cualquier dia de fin de
- * semana implica la modalidad lunes a lunes.
- */
+/** Modalidad de un conjunto de dias: cualquier dia de fin de semana -> L-D. */
 export function modalityFromDays(days: readonly string[] | null | undefined): PlanModality {
   return days?.some((day) => day === "sabado" || day === "domingo") ? "full_week" : "weekdays";
 }
 
-export interface PlanPrice {
-  /** Precio semanal regular de la modalidad (null si el plan no lo define). */
-  regularCents: number | null;
-  /** Precio semanal promocional, solo si la promo esta activa. */
-  promoCents: number | null;
-  /** Precio que paga el cliente: promo si hay, si no el regular. */
-  finalCents: number | null;
-  /** Lectura comercial por dia (regular y con oferta). */
-  dayRegularCents: number | null;
-  dayPromoCents: number | null;
+/** Dias de reparto que incluye un plan (lunes a viernes si no define ninguno). */
+export function planDays(plan: Pick<Plan, "delivery_days_of_week"> | null | undefined): DayOfWeek[] {
+  const days = sortDays(plan?.delivery_days_of_week ?? []);
+  return days.length > 0 ? days : [...WEEKDAYS];
 }
 
-export function getPlanPrice(plan: Plan, modality: PlanModality): PlanPrice {
-  // Planes anteriores a los precios por modalidad solo tienen el precio
-  // semanal: se usa como precio L-V.
-  const regularCents =
-    modality === "full_week"
-      ? plan.price_full_week_cents
-      : (plan.price_weekdays_cents ?? plan.weekly_price_cents);
-
-  const promoRaw = modality === "full_week" ? plan.promo_full_week_cents : plan.promo_weekdays_cents;
-  const promoCents =
-    plan.promo_active && promoRaw != null && (regularCents == null || promoRaw < regularCents)
-      ? promoRaw
-      : null;
-
-  const dayPromoCents =
-    plan.promo_active &&
-    plan.commercial_day_promo_cents != null &&
-    (plan.commercial_day_price_cents == null ||
-      plan.commercial_day_promo_cents < plan.commercial_day_price_cents)
-      ? plan.commercial_day_promo_cents
-      : null;
-
-  return {
-    regularCents,
-    promoCents,
-    finalCents: promoCents ?? regularCents,
-    dayRegularCents: plan.commercial_day_price_cents,
-    dayPromoCents,
-  };
+export function planModality(plan: Pick<Plan, "delivery_days_of_week"> | null | undefined): PlanModality {
+  return deliveryModeFromDays(planDays(plan)) ?? modalityFromDays(planDays(plan));
 }
 
-/** Si el plan tiene precio definido para la modalidad. */
-export function planSupportsModality(plan: Plan, modality: PlanModality): boolean {
-  return getPlanPrice(plan, modality).regularCents != null;
+/** "Lunes a viernes", "Lunes a domingo" o la lista de dias del plan. */
+export function planDaysLabel(plan: Pick<Plan, "delivery_days_of_week"> | null | undefined): string {
+  const days = planDays(plan);
+  const mode = deliveryModeFromDays(days);
+  if (mode) return modalityLabel(mode);
+  return days.map((day) => day.charAt(0).toUpperCase() + day.slice(1)).join(", ");
+}
+
+/** Cuota mensual del plan en centimos. */
+export function planMonthlyCents(plan: Pick<Plan, "price_cents"> | null | undefined): number {
+  return plan?.price_cents ?? 0;
+}
+
+/** Ordena los planes de la cuota mas barata a la mas cara. */
+export function sortPlansByPrice<T extends Pick<Plan, "price_cents">>(plans: T[]): T[] {
+  return [...plans].sort((a, b) => a.price_cents - b.price_cents);
 }

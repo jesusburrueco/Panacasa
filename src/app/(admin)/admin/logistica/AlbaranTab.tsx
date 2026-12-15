@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 import { DAYS_OF_WEEK } from "@/lib/constants";
 import {
+  NO_ZONE_ID,
   addDaysIso,
   formatDateEs,
   weekdayNameEs,
@@ -110,7 +111,7 @@ export function AlbaranTab({
   // entregas ese dia. El mensaje se construye con los datos recien calculados.
   const whatsappRoutes = routes.flatMap((route) => {
     const worker = route.delivery_workers;
-    const zone = albaran.zones.find((z) => z.zoneId === route.zone_id);
+    const zone = albaran.zones.find((z) => z.zoneId === (route.zone_id ?? NO_ZONE_ID));
     if (!worker?.phone || !zone) return [];
     const text = buildRouteMessage({ dateEs, workerName: worker.name, zone });
     return [{ id: route.id, workerName: worker.name, zoneName: zone.zoneName, link: buildWhatsAppLink(worker.phone, text) }];
@@ -121,9 +122,9 @@ export function AlbaranTab({
       {/* Resumen semanal */}
       <section className="rounded-lg bg-surface-container-lowest p-6 shadow-soft">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-serif text-headline-sm text-primary">Resumen semanal</h3>
+          <h3 className="font-heading text-headline-sm text-on-surface">Resumen semanal</h3>
           <p className="font-sans text-label-sm text-on-surface-variant">
-            {weeklyTotal} barras/semana con las suscripciones activas · pulsa un día para ver su
+            {weeklyTotal} productos pedidos esta semana · pulsa un día para ver su
             albarán
           </p>
         </div>
@@ -137,7 +138,7 @@ export function AlbaranTab({
                 onClick={() => goToDate(dateForWeekdayInWeek(date, day.day))}
                 aria-pressed={selected}
                 className={cn(
-                  "flex flex-col items-center gap-2 rounded-DEFAULT px-1 py-3 transition-all",
+                  "flex flex-col items-center gap-2 rounded px-1 py-3 transition-all",
                   selected
                     ? "bg-primary text-on-primary shadow-soft"
                     : "bg-surface-container-low text-on-surface hover:bg-surface-container-high"
@@ -153,7 +154,7 @@ export function AlbaranTab({
                     style={{ height: `${(day.totalBarras / weeklyMax) * 100}%` }}
                   />
                 </span>
-                <span className="font-serif text-headline-sm leading-none">{day.totalBarras}</span>
+                <span className="font-heading text-headline-sm leading-none">{day.totalBarras}</span>
                 <span className={cn("font-sans text-[11px]", selected ? "opacity-80" : "text-on-surface-variant")}>
                   {day.totalClientes} cli.
                 </span>
@@ -194,14 +195,7 @@ export function AlbaranTab({
           <p className="mt-2 font-sans text-label-sm text-on-surface-variant">
             {isNavigating
               ? "Calculando…"
-              : `${weekdayLabel}: clientes activos con entrega los ${weekdayLabel.toLowerCase()}.`}
-            {!isNavigating && albaran.totalExtraUnidades > 0 && (
-              <>
-                {" "}
-                Incluye {albaran.totalExtraUnidades}{" "}
-                {albaran.totalExtraUnidades === 1 ? "unidad" : "unidades"} de pedidos extra.
-              </>
-            )}
+              : `${weekdayLabel}: pedidos confirmados (hasta las 20:00 del día anterior) para esta fecha.`}
           </p>
         </div>
 
@@ -253,7 +247,7 @@ export function AlbaranTab({
       {/* WhatsApp por repartidor */}
       {hasData && (
         <div className="rounded-lg bg-surface-container-lowest p-6 shadow-soft">
-          <h3 className="mb-4 font-serif text-headline-sm text-primary">Enviar WhatsApp</h3>
+          <h3 className="mb-4 font-heading text-headline-sm text-on-surface">Enviar WhatsApp</h3>
           {whatsappRoutes.length > 0 ? (
             <div className="flex flex-wrap gap-3">
               {whatsappRoutes.map((route) => (
@@ -271,7 +265,7 @@ export function AlbaranTab({
             </div>
           ) : (
             <p className="font-sans text-body-md text-on-surface-variant">
-              No hay repartidores con teléfono asignados a las zonas de este día. Asígnalos en la
+              No hay repartidores con teléfono asignados a las rutas de este día. Asígnalos en la
               pestaña <strong>Rutas</strong> para enviarles el resumen.
             </p>
           )}
@@ -281,7 +275,7 @@ export function AlbaranTab({
       {/* Albaran */}
       <div className="overflow-hidden rounded-lg bg-surface-container-lowest shadow-soft">
         <div className="bg-primary px-6 py-5 text-center">
-          <h2 className="font-serif text-headline-md text-on-primary">
+          <h2 className="font-heading text-headline-md text-on-primary">
             ALBARÁN DE PRODUCCIÓN Y REPARTO
           </h2>
           <p className="font-sans text-body-md text-on-primary/80">
@@ -293,20 +287,20 @@ export function AlbaranTab({
           <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
             <span className="material-symbols-outlined text-4xl text-outline">inventory_2</span>
             <p className="font-sans text-body-md text-on-surface-variant">
-              Ningún cliente activo tiene entrega los {weekdayLabel.toLowerCase()}.
+              No hay pedidos para este día.
             </p>
             <p className="font-sans text-label-sm text-on-surface-variant">
-              El albarán se calcula en tiempo real a partir de las suscripciones activas y los
-              días de entrega de cada cliente.
+              El albarán se calcula en tiempo real a partir de los pedidos de los clientes con
+              entrega en esta fecha.
             </p>
           </div>
         ) : (
           <div className="space-y-8 p-6">
             <section>
-              <h3 className="mb-3 font-serif text-headline-sm text-primary">Resumen de producción</h3>
+              <h3 className="mb-3 font-heading text-headline-sm text-on-surface">Resumen de producción</h3>
               <div className="mb-4 flex flex-wrap gap-6">
                 <p className="font-sans text-body-lg text-on-surface">
-                  Barras a hornear: <strong>{albaran.totalBarras}</strong>
+                  Productos a preparar: <strong>{albaran.totalBarras}</strong>
                 </p>
                 <p className="font-sans text-body-lg text-on-surface">
                   Clientes con entrega: <strong>{albaran.totalClientes}</strong>
@@ -317,7 +311,7 @@ export function AlbaranTab({
                   <thead>
                     <tr className="bg-surface-container-high">
                       <th className="px-4 py-2 font-sans text-label-md text-on-surface-variant">
-                        Tipo de pan
+                        Producto
                       </th>
                       <th className="px-4 py-2 text-right font-sans text-label-md text-on-surface-variant">
                         Cantidad
@@ -339,8 +333,9 @@ export function AlbaranTab({
             {albaran.zones.map((zone) => (
               <section key={zone.zoneId}>
                 <div className="mb-3 flex flex-col gap-1 rounded-lg bg-primary px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <h4 className="font-serif text-headline-sm text-on-primary">
-                    Zona {zone.zoneName} — {zone.totalBarras} barras
+                  <h4 className="font-heading text-headline-sm text-on-primary">
+                    {zone.zoneName} — {zone.totalBarras}{" "}
+                    {zone.totalBarras === 1 ? "producto" : "productos"}
                   </h4>
                   <p className="font-sans text-label-sm text-on-primary/80">
                     {zone.totalClientes} {zone.totalClientes === 1 ? "cliente" : "clientes"} ·{" "}
@@ -353,7 +348,7 @@ export function AlbaranTab({
                   <table className="w-full min-w-[640px] border-collapse text-left">
                     <thead>
                       <tr className="bg-surface-container-high">
-                        {["Dirección", "Cliente", "Cantidad", "Tipo de pan", "Total dirección"].map(
+                        {["Dirección", "Cliente", "Cantidad", "Producto", "Total dirección"].map(
                           (label) => (
                             <th
                               key={label}
@@ -393,16 +388,11 @@ export function AlbaranTab({
                               <td className="px-4 py-2 font-sans text-body-md">{item.quantity}</td>
                               <td className="px-4 py-2 font-sans text-body-md">
                                 {item.productName}
-                                {"isExtra" in item && item.isExtra && (
-                                  <span className="ml-2 rounded-full bg-tertiary-container px-2 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-on-tertiary-container">
-                                    Extra
-                                  </span>
-                                )}
                               </td>
                               {index === 0 && (
                                 <td
                                   rowSpan={rows.length}
-                                  className="bg-surface-container-low px-4 py-2 align-top font-serif text-headline-sm text-primary"
+                                  className="bg-surface-container-low px-4 py-2 align-top font-heading text-headline-sm text-on-surface"
                                 >
                                   {group.totalBarras}
                                 </td>

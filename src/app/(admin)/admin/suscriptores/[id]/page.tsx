@@ -2,10 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { adminSetSubscriptionStatusAction } from "@/lib/supabase/subscription-actions";
-import { adminUpdateDeliveryDaysAction } from "@/lib/supabase/profile-actions";
-import { upcomingDeliveryDates, formatDateEs } from "@/lib/logistics/types";
-import { formatPrice } from "@/lib/utils";
-import { DeliveryDaysForm } from "@/components/shared/DeliveryDaysForm";
+import { formatDateEs } from "@/lib/logistics/types";
+import { cn, formatPrice } from "@/lib/utils";
+import { planDaysLabel } from "@/lib/plan-pricing";
+
+const orderStatus: Record<string, { label: string; className: string }> = {
+  pending: { label: "Pendiente", className: "bg-orange-100 text-orange-800" },
+  delivered: { label: "Entregado", className: "bg-green-100 text-green-800" },
+  cancelled: { label: "Cancelado", className: "bg-surface-variant text-on-surface-variant" },
+};
 
 const statusLabel: Record<string, { label: string; className: string }> = {
   active: { label: "Activa", className: "bg-primary text-on-primary" },
@@ -27,7 +32,7 @@ export default async function SuscriptorDetailPage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*, delivery_zones(name)")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
 
@@ -37,17 +42,21 @@ export default async function SuscriptorDetailPage({
 
   const email = profile.email;
 
-  const { data: subscription } = await supabase
-    .from("subscriptions")
-    .select("*, subscription_plans(*), subscription_items(quantity, products(name, price_cents))")
-    .eq("user_id", id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const deliveryDays = profile.delivery_days ?? [];
-  const upcoming =
-    subscription?.status === "active" ? upcomingDeliveryDates(deliveryDays, 4) : [];
+  const [{ data: subscription }, { data: orders }] = await Promise.all([
+    supabase
+      .from("subscriptions")
+      .select("*, subscription_plans(*)")
+      .eq("user_id", id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("extra_orders")
+      .select("id, status, total_cents, delivery_date, extra_order_items ( quantity, products ( name ) )")
+      .eq("user_id", id)
+      .order("delivery_date", { ascending: false })
+      .limit(15),
+  ]);
 
   const status = subscription ? statusLabel[subscription.status] : null;
 
@@ -69,7 +78,7 @@ export default async function SuscriptorDetailPage({
             <span className="material-symbols-outlined text-4xl">person</span>
           </div>
           <div>
-            <h1 className="mb-2 font-serif text-headline-md text-primary">
+            <h1 className="mb-2 font-heading text-headline-md text-on-surface">
               {profile.full_name ?? "Suscriptor"}
             </h1>
             <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
@@ -132,7 +141,7 @@ export default async function SuscriptorDetailPage({
 
       <div className="mb-12 grid grid-cols-1 gap-gutter lg:grid-cols-3">
         <div className="rounded-lg bg-surface-container-low p-8 shadow-soft lg:col-span-2">
-          <h2 className="mb-6 font-serif text-headline-sm text-primary">Datos de Suscripción</h2>
+          <h2 className="mb-6 font-heading text-headline-sm text-on-surface">Datos de Suscripción</h2>
           {subscription ? (
             <>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -140,36 +149,27 @@ export default async function SuscriptorDetailPage({
                   <p className="mb-1 font-sans text-label-sm uppercase tracking-wider text-on-surface-variant">
                     Plan Actual
                   </p>
-                  <p className="font-serif text-headline-sm text-primary">
+                  <p className="font-heading text-headline-sm text-on-surface">
                     {subscription.subscription_plans?.name}
                   </p>
                 </div>
                 <div>
                   <p className="mb-1 font-sans text-label-sm uppercase tracking-wider text-on-surface-variant">
-                    Frecuencia
+                    Días de reparto
                   </p>
-                  <p className="font-serif text-headline-sm text-primary">
-                    {subscription.subscription_plans?.delivery_frequency}
+                  <p className="font-heading text-headline-sm text-on-surface">
+                    {planDaysLabel(subscription.subscription_plans)}
                   </p>
                 </div>
                 <div>
                   <p className="mb-1 font-sans text-label-sm uppercase tracking-wider text-on-surface-variant">
-                    Precio
+                    Cuota
                   </p>
-                  <p className="font-serif text-headline-sm text-primary">
-                    {formatPrice(subscription.subscription_plans?.price_cents ?? 0)}
+                  <p className="font-heading text-headline-sm text-on-surface">
+                    {formatPrice(subscription.subscription_plans?.price_cents ?? 0)}/mes
                   </p>
                 </div>
               </div>
-              <div className="my-6 h-px w-full bg-outline-variant/30" />
-              <ul className="space-y-2">
-                {subscription.subscription_items.map((item, index) => (
-                  <li key={index} className="flex items-center gap-3 font-sans text-body-md">
-                    <span className="material-symbols-outlined text-tertiary">bakery_dining</span>
-                    {item.products?.name} × {item.quantity}
-                  </li>
-                ))}
-              </ul>
             </>
           ) : (
             <p className="font-sans text-body-md text-on-surface-variant">
@@ -179,7 +179,7 @@ export default async function SuscriptorDetailPage({
         </div>
 
         <div className="rounded-lg bg-surface-container-low p-8 shadow-soft">
-          <h2 className="mb-6 font-serif text-headline-sm text-primary">Datos de Contacto</h2>
+          <h2 className="mb-6 font-heading text-headline-sm text-on-surface">Datos de Contacto</h2>
           <div className="space-y-4 font-sans text-body-md text-on-surface">
             <div className="flex items-start gap-3">
               <span className="material-symbols-outlined text-outline">call</span>
@@ -197,33 +197,55 @@ export default async function SuscriptorDetailPage({
                 )}
               </span>
             </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-outline">distance</span>
-              {profile.delivery_zones?.name ?? "Sin definir"}
-            </div>
+            <Link
+              href="/admin/direcciones"
+              className="flex items-center gap-3 text-primary hover:underline"
+            >
+              <span className="material-symbols-outlined">map</span>
+              {profile.lat != null ? "Ver en el mapa de direcciones" : "Ubicar en el mapa"}
+            </Link>
           </div>
         </div>
       </div>
 
       <section className="rounded-lg bg-surface-container-low p-8 shadow-soft">
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="font-serif text-headline-sm text-primary">Días de entrega</h2>
-            <p className="font-sans text-body-md text-on-surface-variant">
-              Los albaranes de cada día incluyen a este cliente solo si el día está marcado y su
-              suscripción está activa.
-            </p>
-          </div>
-          {upcoming.length > 0 && (
-            <p className="font-sans text-label-sm text-on-surface-variant">
-              Próximas: {upcoming.map(formatDateEs).join(" · ")}
-            </p>
-          )}
-        </div>
-        <DeliveryDaysForm
-          action={adminUpdateDeliveryDaysAction.bind(null, profile.id)}
-          initialDays={deliveryDays}
-        />
+        <h2 className="mb-6 font-heading text-headline-sm text-on-surface">Pedidos</h2>
+        {!orders || orders.length === 0 ? (
+          <p className="font-sans text-body-md text-on-surface-variant">
+            Este cliente todavía no ha hecho ningún pedido.
+          </p>
+        ) : (
+          <ul className="divide-y divide-outline-variant/50">
+            {orders.map((order) => {
+              const status = orderStatus[order.status];
+              return (
+                <li key={order.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="flex items-center gap-2 font-sans text-label-md text-on-surface">
+                      Entrega {formatDateEs(order.delivery_date)}
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                          status?.className ?? "bg-surface-variant text-on-surface-variant"
+                        )}
+                      >
+                        {status?.label ?? order.status}
+                      </span>
+                    </p>
+                    <p className="font-sans text-label-sm text-on-surface-variant">
+                      {order.extra_order_items
+                        .map((item) => `${item.quantity}× ${item.products?.name ?? "Producto"}`)
+                        .join(", ")}
+                    </p>
+                  </div>
+                  <span className="font-heading text-headline-sm text-on-surface">
+                    {formatPrice(order.total_cents)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
     </main>
   );

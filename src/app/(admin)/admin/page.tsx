@@ -3,12 +3,15 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
 import { getAlbaranData } from "@/lib/supabase/logistics-queries";
-import { todayIsoMadrid } from "@/lib/logistics/types";
+import { addDaysIso, todayIsoMadrid } from "@/lib/logistics/types";
 
 const MONTH_LABELS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
+  const today = todayIsoMadrid();
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const nextMonthStart = addDaysIso(`${today.slice(0, 7)}-28`, 4).slice(0, 7) + "-01";
 
   const [
     { count: activeSubscribers },
@@ -19,6 +22,7 @@ export default async function AdminDashboardPage() {
     { data: recentSubscriptions },
     { data: growthRows },
     { data: itemRows },
+    { data: monthOrders },
   ] = await Promise.all([
     supabase.from("subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("subscriptions").select("id", { count: "exact", head: true }),
@@ -27,7 +31,7 @@ export default async function AdminDashboardPage() {
       .select("id", { count: "exact", head: true })
       .eq("status", "cancelled"),
     // Mismo calculo en vivo que el albaran de /admin/logistica.
-    getAlbaranData(todayIsoMadrid()),
+    getAlbaranData(today),
     supabase
       .from("subscriptions")
       .select("subscription_plans(price_cents)")
@@ -38,8 +42,18 @@ export default async function AdminDashboardPage() {
       .order("created_at", { ascending: false })
       .limit(5),
     supabase.from("subscriptions").select("created_at"),
-    supabase.from("subscription_items").select("quantity, products(id, name, image_url)"),
+    supabase
+      .from("extra_order_items")
+      .select("quantity, products(id, name, image_url), extra_orders(status)"),
+    supabase
+      .from("extra_orders")
+      .select("total_cents")
+      .gte("delivery_date", monthStart)
+      .lt("delivery_date", nextMonthStart)
+      .neq("status", "cancelled"),
   ]);
+
+  const monthSalesCents = (monthOrders ?? []).reduce((sum, row) => sum + row.total_cents, 0);
 
   const mrrCents = (activePlans ?? []).reduce(
     (sum, row) => sum + (row.subscription_plans?.price_cents ?? 0),
@@ -53,7 +67,8 @@ export default async function AdminDashboardPage() {
 
   const metrics = [
     { icon: "group", label: "Suscriptores Activos", value: String(activeSubscribers ?? 0) },
-    { icon: "payments", label: "MRR Mensual", value: formatPrice(mrrCents) },
+    { icon: "payments", label: "Cuotas mensuales (MRR)", value: formatPrice(mrrCents) },
+    { icon: "shopping_basket", label: "Ventas de productos (mes)", value: formatPrice(monthSalesCents) },
     {
       icon: "trending_down",
       label: "Tasa de Cancelación",
@@ -82,11 +97,11 @@ export default async function AdminDashboardPage() {
     height: Math.round((monthCounts[index] / maxCount) * 100),
   }));
 
-  // Productos mas elegidos, sumando las cantidades de todas las suscripciones.
+  // Productos mas pedidos, sumando las cantidades de los pedidos no cancelados.
   const productTotals = new Map<string, { name: string; imageUrl: string | null; total: number }>();
   (itemRows ?? []).forEach((row) => {
     const product = row.products;
-    if (!product) return;
+    if (!product || row.extra_orders?.status === "cancelled") return;
     const current = productTotals.get(product.id) ?? {
       name: product.name,
       imageUrl: product.image_url,
@@ -102,16 +117,16 @@ export default async function AdminDashboardPage() {
   return (
     <main className="flex-1 px-margin-mobile py-8 md:px-margin-desktop">
       <div className="mb-10">
-        <h1 className="mb-2 font-serif text-display-lg-mobile text-on-surface md:text-display-lg">
+        <h1 className="mb-2 font-heading text-display-lg-mobile text-on-surface md:text-display-lg">
           Panel de Control
         </h1>
         <p className="font-sans text-body-lg text-on-surface-variant">
-          Buenos días, revisa el rendimiento de tus entregas de pan artesanal hoy.
+          Buenos días, revisa tus suscriptores, pedidos y entregas de hoy.
         </p>
       </div>
 
       {/* Metricas */}
-      <div className="mb-section-gap grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-section-gap grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {metrics.map((metric) => (
           <div
             key={metric.label}
@@ -123,7 +138,7 @@ export default async function AdminDashboardPage() {
             <p className="mb-1 font-sans text-label-md uppercase tracking-wider text-on-surface-variant">
               {metric.label}
             </p>
-            <p className="font-serif text-headline-sm text-on-surface">{metric.value}</p>
+            <p className="font-heading text-headline-sm text-on-surface">{metric.value}</p>
           </div>
         ))}
       </div>
@@ -131,7 +146,7 @@ export default async function AdminDashboardPage() {
       {/* Grafico y suscripciones recientes */}
       <div className="grid grid-cols-1 gap-gutter lg:grid-cols-3">
         <div className="rounded-lg border border-surface-variant/30 bg-surface-container-lowest p-8 shadow-soft lg:col-span-2">
-          <h2 className="mb-8 font-serif text-headline-sm text-on-surface">
+          <h2 className="mb-8 font-heading text-headline-sm text-on-surface">
             Crecimiento de Suscriptores
           </h2>
           <div className="flex h-56 items-end justify-between gap-2 px-2">
@@ -165,7 +180,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="flex max-h-[500px] flex-col rounded-lg border border-surface-variant/30 bg-surface-container-lowest p-8 shadow-soft">
-          <h2 className="mb-6 font-serif text-headline-sm text-on-surface">
+          <h2 className="mb-6 font-heading text-headline-sm text-on-surface">
             Suscripciones Recientes
           </h2>
           {recentSubscriptions && recentSubscriptions.length > 0 ? (
@@ -205,7 +220,7 @@ export default async function AdminDashboardPage() {
       {/* Productos mas elegidos */}
       <div className="mt-section-gap">
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="font-serif text-headline-md text-on-surface">Panes Más Elegidos</h2>
+          <h2 className="font-heading text-headline-md text-on-surface">Productos Más Pedidos</h2>
           <Link
             href="/admin/catalogo"
             className="flex items-center gap-2 font-bold text-primary transition-transform hover:scale-105"
@@ -216,7 +231,7 @@ export default async function AdminDashboardPage() {
         </div>
         {topProducts.length === 0 ? (
           <p className="font-sans text-body-md text-on-surface-variant">
-            Todavía no hay panes elegidos en ninguna suscripción.
+            Todavía no hay pedidos.
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
@@ -236,9 +251,9 @@ export default async function AdminDashboardPage() {
                     />
                   )}
                 </div>
-                <h3 className="mb-3 font-serif text-headline-sm text-primary">{product.name}</h3>
+                <h3 className="mb-3 font-heading text-headline-sm text-on-surface">{product.name}</h3>
                 <span className="rounded-full bg-tertiary-container px-3 py-1 text-xs font-bold text-on-tertiary-container">
-                  {product.total} panes elegidos
+                  {product.total} {product.total === 1 ? "unidad" : "unidades"}
                 </span>
               </div>
             ))}

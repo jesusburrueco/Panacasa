@@ -17,7 +17,7 @@ export function CancelExtraOrderButton({
 
   function handleCancel() {
     if (
-      !confirm("¿Cancelar este pedido extra? Los productos volverán a tu carrito.")
+      !confirm("¿Cancelar este pedido? Los productos volverán a tu carrito.")
     ) {
       return;
     }
@@ -40,7 +40,7 @@ export function CancelExtraOrderButton({
         className="flex items-center gap-2 rounded-full border-2 border-error px-5 py-2 font-sans text-label-md text-error transition-all hover:bg-error-container active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
       >
         <span className="material-symbols-outlined text-[18px]">remove_shopping_cart</span>
-        {isPending ? "Cancelando..." : "Cancelar pedido extra"}
+        {isPending ? "Cancelando..." : "Cancelar pedido"}
       </button>
       {error && (
         <p role="alert" className="font-sans text-label-sm text-error">

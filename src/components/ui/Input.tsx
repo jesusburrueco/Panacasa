@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             aria-invalid={Boolean(error)}
             className={cn(
-              "w-full rounded-DEFAULT border-none bg-surface-container-low px-4 py-3.5 font-sans text-body-md text-on-surface shadow-inset placeholder:text-outline-variant/60 transition-all focus:outline-none focus:ring-2 focus:ring-primary-container/20",
+              "w-full rounded border-none bg-surface-container-low px-4 py-3.5 font-sans text-body-md text-on-surface shadow-inset placeholder:text-outline transition-all focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary",
               icon && "pl-12",
               Boolean(endAdornment) && "pr-12",
               error && "ring-2 ring-error/60 focus:ring-error/60",

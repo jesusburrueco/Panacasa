@@ -6,12 +6,13 @@ import {
   contactTel,
   contactWhatsapp,
 } from "@/lib/constants";
+import { PRODUCT_CATEGORIES } from "@/lib/catalog";
+import { ORDER_CUTOFF_LABEL } from "@/lib/logistics/types";
 
-const footerLinks = [
-  { href: "#", label: "Nuestra Historia" },
-  { href: "#", label: "Sostenibilidad" },
-  { href: "#", label: "Mayoristas" },
-  { href: "#contacto", label: "Contacto" },
+const companyLinks = [
+  { href: "/plan", label: "Suscripciones" },
+  { href: "/#como-funciona", label: "Cómo funciona" },
+  { href: "/perfil", label: "Mi cuenta" },
   { href: "#", label: "Privacidad" },
 ];
 
@@ -22,52 +23,75 @@ const contactLinks = [
 ];
 
 export function Footer() {
+  const heading = "mb-3 font-heading text-label-md text-inverse-on-surface";
+  const link =
+    "font-sans text-label-md font-normal text-inverse-on-surface/70 transition-colors hover:text-inverse-on-surface";
+
   return (
-    <footer className="w-full border-t border-outline-variant/10 bg-surface-container-lowest shadow-inset">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-gutter px-margin-mobile py-12 md:flex-row md:items-start md:px-margin-desktop">
-        <div className="space-y-2 text-center md:text-left">
-          <Link href="/" className="font-serif text-headline-sm text-primary">
-            PanACasa
+    <footer className="w-full bg-inverse-surface text-inverse-on-surface">
+      <div className="mx-auto grid w-full max-w-content grid-cols-2 gap-8 px-margin-mobile py-12 md:grid-cols-4 md:px-margin-desktop">
+        <div className="col-span-2 space-y-3 md:col-span-1">
+          <Link href="/" className="font-heading text-[22px] font-extrabold tracking-tight">
+            Pan<span className="text-inverse-primary">Acasa</span>
           </Link>
-          <p className="font-sans text-label-md text-on-surface-variant">
-            &copy; {new Date().getFullYear()} PanACasa. Amasado a mano con cariño.
+          <p className="font-sans text-label-md font-normal text-inverse-on-surface/70">
+            Tu mañana empieza aquí. Pide antes de las {ORDER_CUTOFF_LABEL} y recíbelo al día
+            siguiente en casa.
           </p>
         </div>
 
-        <nav className="flex flex-wrap justify-center gap-8">
-          {footerLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="font-sans text-label-md text-on-surface-variant transition-all duration-200 hover:translate-x-1 hover:text-on-surface"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav aria-label="Categorías">
+          <p className={heading}>Comprar</p>
+          <ul className="space-y-2">
+            {PRODUCT_CATEGORIES.map((category) => (
+              <li key={category.value}>
+                <Link href={`/catalogo?categoria=${category.value}`} className={link}>
+                  {category.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        <address id="contacto" className="flex flex-col items-center gap-3 not-italic md:items-start">
-          <span className="font-sans text-label-sm uppercase tracking-widest text-primary">
-            Contacto
-          </span>
-          {contactLinks.map((link) => (
-            <a
-              key={link.icon}
-              href={link.href}
-              {...(link.external && { target: "_blank", rel: "noopener noreferrer" })}
-              className="group flex items-center gap-2 font-sans text-label-md text-on-surface-variant transition-colors hover:text-primary"
-            >
-              <span className="material-symbols-outlined rounded-full p-1 text-[20px] text-primary transition-colors group-hover:bg-primary-fixed">
-                {link.icon}
-              </span>
-              {link.label}
-            </a>
-          ))}
-          <span className="flex items-center gap-2 font-sans text-label-sm text-outline">
-            <span className="material-symbols-outlined p-1 text-[20px]">location_on</span>
-            {CONTACT.address}
-          </span>
+        <nav aria-label="PanAcasa">
+          <p className={heading}>PanAcasa</p>
+          <ul className="space-y-2">
+            {companyLinks.map((item) => (
+              <li key={item.label}>
+                <Link href={item.href} className={link}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <address id="contacto" className="col-span-2 not-italic md:col-span-1">
+          <p className={heading}>Contacto</p>
+          <ul className="space-y-2">
+            {contactLinks.map((item) => (
+              <li key={item.icon}>
+                <a
+                  href={item.href}
+                  {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className={`flex items-center gap-2 ${link}`}
+                >
+                  <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li className="flex items-center gap-2 font-sans text-label-sm text-inverse-on-surface/50">
+              <span className="material-symbols-outlined text-[18px]">location_on</span>
+              {CONTACT.address}
+            </li>
+          </ul>
         </address>
+      </div>
+      <div className="border-t border-inverse-on-surface/10">
+        <p className="mx-auto w-full max-w-content px-margin-mobile py-5 font-sans text-label-sm text-inverse-on-surface/50 md:px-margin-desktop">
+          &copy; {new Date().getFullYear()} PanAcasa. Todos los derechos reservados.
+        </p>
       </div>
     </footer>
   );
